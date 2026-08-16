@@ -31,7 +31,6 @@ const pets = [
     petImage: Pet2,
     colour: "red",
     gender: "male",
-    breed: "koki",
     birthdate: "27/09/2001",
     age: 5,
   },
