@@ -5,7 +5,6 @@ import jakarta.validation.ConstraintValidator;
 import jakarta.validation.ConstraintValidatorContext;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 
 import org.passay.*;
@@ -19,6 +18,8 @@ public class PasswordConstraintValidator implements ConstraintValidator<ValidPas
      */
     @Override
     public void initialize(final ValidPassword arg0) {
+        // No setup needed: the validation rules are fixed and built directly
+        // inside isValid(), the annotation carries no configurable attributes.
     }
 
     /**
