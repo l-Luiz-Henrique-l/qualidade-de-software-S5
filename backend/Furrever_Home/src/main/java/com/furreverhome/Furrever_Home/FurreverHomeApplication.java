@@ -3,8 +3,6 @@ package com.furreverhome.Furrever_Home;
 import com.furreverhome.Furrever_Home.config.FrontendConfigurationProperties;
 import io.getstream.chat.java.services.framework.DefaultClient;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.ApplicationArguments;
-import org.springframework.boot.ApplicationRunner;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
