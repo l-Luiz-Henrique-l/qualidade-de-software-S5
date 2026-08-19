@@ -21,7 +21,7 @@ public class NotificationServiceImpl implements NotificationService {
     private final PetVaccinationInfoRepository petVaccinationInfoRepository;
     private final EmailService emailService;
 
-    private final int notificationPeriod = 7;
+    private static final int NOTIFICATION_PERIOD_DAYS = 7;
 
     /**
      * Constructs a new instance of NotificationServiceImpl with the specified repositories.
@@ -47,7 +47,7 @@ public class NotificationServiceImpl implements NotificationService {
     public void sendVaccinationReminders() {
 
         LocalDate today = LocalDate.now();
-        LocalDate nextWeek = today.plusDays(notificationPeriod);
+        LocalDate nextWeek = today.plusDays(NOTIFICATION_PERIOD_DAYS);
 
         List<PetVaccinationInfo> dueVaccinations = petVaccinationInfoRepository.findAllWithNextVaccinationDueBetween(today, nextWeek);
 
