@@ -16,6 +16,7 @@ import com.furreverhome.Furrever_Home.repository.AdopterPetRequestsRepository;
 import com.furreverhome.Furrever_Home.repository.PetRepository;
 import com.furreverhome.Furrever_Home.repository.ShelterRepository;
 import com.furreverhome.Furrever_Home.repository.UserRepository;
+import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -64,7 +65,7 @@ public class ShelterServiceImpl implements ShelterService {
      * @param petID            The ID of the pet to be edited.
      * @param updatePetRequest The request object containing the updated details of the pet.
      * @return The DTO representation of the edited pet.
-     * @throws RuntimeException If the pet with the specified ID is not found.
+     * @throws EntityNotFoundException If the pet with the specified ID is not found.
      */
     public PetDto editPet(Long petID, RegisterPetRequest updatePetRequest) {
         Optional<Pet> optionalPet = petRepository.findById(petID);
@@ -74,7 +75,7 @@ public class ShelterServiceImpl implements ShelterService {
             petRepository.save(pet);
             return petMapper.toDto(pet);
         } else {
-            throw new RuntimeException("Pet with ID " + petID + " not found");
+            throw new EntityNotFoundException("Pet with ID " + petID + " not found");
         }
     }
 
@@ -83,14 +84,14 @@ public class ShelterServiceImpl implements ShelterService {
      *
      * @param petId The ID of the pet to be deleted.
      * @return A generic response indicating the outcome of the deletion operation.
-     * @throws RuntimeException If the pet with the specified ID is not found.
+     * @throws EntityNotFoundException If the pet with the specified ID is not found.
      */
     public GenericResponse deletePet(Long petId) {
         if (petRepository.existsById(petId)) {
             petRepository.deleteById(petId);
             return new GenericResponse("Pet deleted.");
         } else {
-            throw new RuntimeException("Pet with ID " + petId + " not found");
+            throw new EntityNotFoundException("Pet with ID " + petId + " not found");
         }
     }
 
@@ -99,7 +100,7 @@ public class ShelterServiceImpl implements ShelterService {
      *
      * @param shelterID The ID of the shelter whose pets are to be retrieved.
      * @return A list of DTO representations of pets associated with the shelter.
-     * @throws RuntimeException If the shelter with the specified ID is not found.
+     * @throws EntityNotFoundException If the shelter with the specified ID is not found.
      */
     public List<PetDto> getPetsForShelter(Long shelterID) {
         Optional<Shelter> optionalShelter = shelterRepository.findById(shelterID);
@@ -110,7 +111,7 @@ public class ShelterServiceImpl implements ShelterService {
                     .map(petMapper::toDto)
                     .collect(Collectors.toList());
         } else {
-            throw new RuntimeException("Shelter with ID " + shelterID + " not found");
+            throw new EntityNotFoundException("Shelter with ID " + shelterID + " not found");
         }
     }
 
@@ -142,7 +143,7 @@ public class ShelterServiceImpl implements ShelterService {
      *
      * @param petID The ID of the pet for which adoption requests are to be retrieved.
      * @return The DTO representation of adoption requests for the specified pet.
-     * @throws RuntimeException If no adoption requests are found for the specified pet.
+     * @throws EntityNotFoundException If no adoption requests are found for the specified pet.
      */
     public PetAdoptionRequestResponseDto getPetAdoptionRequests(Long petID) {
         Optional<Pet> optionalPet = petRepository.findById(petID);
@@ -154,7 +155,7 @@ public class ShelterServiceImpl implements ShelterService {
             petAdoptionRequestResponseDto.setPetAdopters(petAdopters);
             return petAdoptionRequestResponseDto;
         } else {
-            throw new RuntimeException("Requests with petID " + petID + " not found");
+            throw new EntityNotFoundException("Requests with petID " + petID + " not found");
         }
     }
 

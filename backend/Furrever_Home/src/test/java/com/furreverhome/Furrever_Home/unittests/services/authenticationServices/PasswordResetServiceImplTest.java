@@ -9,6 +9,7 @@ import com.furreverhome.Furrever_Home.repository.UserRepository;
 import com.furreverhome.Furrever_Home.services.authenticationServices.impl.PasswordResetServiceImpl;
 import com.furreverhome.Furrever_Home.services.emailservice.EmailService;
 import com.furreverhome.Furrever_Home.services.jwtservices.JwtService;
+import jakarta.mail.MessagingException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -57,7 +58,7 @@ class PasswordResetServiceImplTest {
      * Tests the successful password reset process.
      */
     @Test
-    void testResetByEmailSuccessfulReset() {
+    void testResetByEmailSuccessfulReset() throws MessagingException {
         // Arrange
         String email = "user@example.com";
         String token = "randomToken";

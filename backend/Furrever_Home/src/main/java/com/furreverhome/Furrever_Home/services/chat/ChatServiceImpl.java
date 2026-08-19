@@ -1,168 +1,135 @@
-package com.furreverhome.Furrever_Home.unittests.services.chat;
+package com.furreverhome.Furrever_Home.services.chat;
 
 import com.furreverhome.Furrever_Home.dto.chat.ChatCredentialsResponse;
-import com.furreverhome.Furrever_Home.dto.chat.UserRoleEntities;
 import com.furreverhome.Furrever_Home.entities.PetAdopter;
 import com.furreverhome.Furrever_Home.entities.Shelter;
 import com.furreverhome.Furrever_Home.entities.User;
 import com.furreverhome.Furrever_Home.enums.Role;
-import com.furreverhome.Furrever_Home.services.chat.ChatProviderService;
-import com.furreverhome.Furrever_Home.services.chat.ChatServiceImpl;
-import com.furreverhome.Furrever_Home.services.chat.ChatUserResolver;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
-import org.mockito.Mock;
-import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.http.HttpStatus;
-import org.springframework.web.server.ResponseStatusException;
+import com.furreverhome.Furrever_Home.repository.ChatService;
+import lombok.RequiredArgsConstructor;
+import org.apache.commons.codec.digest.DigestUtils;
+import org.springframework.stereotype.Service;
 
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
+import java.util.Calendar;
+import java.util.GregorianCalendar;
+
+import static com.furreverhome.Furrever_Home.services.chat.ChatUtils.getAvatarUrl;
 
 /**
- * Covers chat-channel orchestration and token generation only. Role/user
- * resolution (previously tested here indirectly through repository mocks)
- * now has its own dedicated coverage in {@link ChatUserResolverTest}, since
- * that logic moved to {@link ChatUserResolver}.
+ * Chat session orchestration: creates chat channels and generates
+ * client-side tokens.
+ * <p>
+ * User/role lookup used to live here too (see {@link ChatUserResolver} for
+ * that logic, extracted so this class only deals with channel/token
+ * orchestration).
  */
-@ExtendWith(MockitoExtension.class)
-class ChatServiceImplTest {
+@Service
+@RequiredArgsConstructor
+public class ChatServiceImpl implements ChatService {
 
-    @Mock
-    private ChatProviderService chatProviderService;
+    private final ChatProviderService chatProviderService;
+    private final ChatUserResolver chatUserResolver;
 
-    @Mock
-    private ChatUserResolver chatUserResolver;
+    private final String CHATPETUSERIDCONSTANT = "testpetuser1";
+    private final String CHATSHELTERUSERIDCONSTANT = "testshelteruser1";
 
-    @InjectMocks
-    private ChatServiceImpl chatService;
+    /**
+     * Creates a chat session between two users.
+     *
+     * @param fromUserId The ID of the user initiating the chat session.
+     * @param toUserId The ID of the user receiving the chat session.
+     * @return The credentials for the chat session.
+     */
+    @Override
+    public ChatCredentialsResponse createChatSession(long fromUserId, long toUserId) {
+        // Validate users
+        var fromUser = chatUserResolver.validateUserExists(fromUserId);
+        var toUser = chatUserResolver.validateUserExists(toUserId);
 
-    private User petAdopterUser;
-    private PetAdopter petAdopter;
-    private User shelterUser;
-    private Shelter shelter;
+        // Determine roles and get entities
+        var entities = chatUserResolver.resolveRoles(fromUser, toUser);
 
-    @BeforeEach
-    void setUp() {
-        petAdopterUser = new User();
-        petAdopterUser.setId(1L);
-        petAdopterUser.setEmail("adopter@example.com");
-        petAdopterUser.setRole(Role.PETADOPTER);
+        // Generate the unique channel ID
+        String channelId = generateChannelId(entities.petAdopter().getUser().getEmail(), entities.shelter().getUser().getEmail());
 
-        petAdopter = new PetAdopter();
-        petAdopter.setId(1L);
-        petAdopter.setUser(petAdopterUser);
-        petAdopter.setFirstname("John");
+        // Create a channel with both users
+        chatProviderService.createChatChannel(entities.petAdopter(), entities.shelter(), channelId);
 
-        shelterUser = new User();
-        shelterUser.setId(2L);
-        shelterUser.setEmail("shelter@example.com");
-        shelterUser.setRole(Role.SHELTER);
-
-        shelter = new Shelter();
-        shelter.setId(1L);
-        shelter.setUser(shelterUser);
-        shelter.setName("Happy Paws");
+        // Generate token for the 'from' user to connect to the client-side
+        return generateTokenForUser(fromUser, entities.petAdopter(), entities.shelter(), channelId);
     }
 
     /**
-     * Test case for creating a chat session between a pet adopter and a shelter.
-     * It verifies that a chat session is created successfully once the resolver
-     * has identified both sides.
+     * Retrieves the chat history for a user.
+     *
+     * @param userId The ID of the user.
+     * @return The credentials for accessing the chat history.
      */
-    @Test
-    void createChatSession_createsSessionSuccessfully() {
-        when(chatUserResolver.validateUserExists(petAdopterUser.getId())).thenReturn(petAdopterUser);
-        when(chatUserResolver.validateUserExists(shelterUser.getId())).thenReturn(shelterUser);
-        when(chatUserResolver.resolveRoles(petAdopterUser, shelterUser))
-                .thenReturn(new UserRoleEntities(shelter, petAdopter));
+    @Override
+    public ChatCredentialsResponse getChatHistory(long userId) {
+        var user = chatUserResolver.validateUserExists(userId);
+        var entities = chatUserResolver.resolveRoles(user);
 
-        doNothing().when(chatProviderService).createChatChannel(any(), any(), any());
-        when(chatProviderService.getApiKey()).thenReturn("apiKey");
-        when(chatProviderService.getToken(any(), any(), any())).thenReturn("token");
+        // Upsert both users
+        if (entities.petAdopter() != null) {
+            chatProviderService.addUser(
+                    entities.petAdopter().getId().toString(),
+                    entities.petAdopter().getFirstname(),
+                    getAvatarUrl(entities.petAdopter().getUser().getEmail())
+            );
+        }
+        if (entities.shelter() != null) {
+            chatProviderService.addUser(
+                    entities.shelter().getId().toString(),
+                    entities.shelter().getName(),
+                    getAvatarUrl(entities.shelter().getUser().getEmail())
+            );
+        }
 
-        ChatCredentialsResponse response = chatService.createChatSession(petAdopterUser.getId(), shelterUser.getId());
-
-        assertNotNull(response);
-        assertEquals("apiKey", response.apiKey());
-        assertEquals("token", response.token());
-
-        verify(chatUserResolver).resolveRoles(petAdopterUser, shelterUser);
-        verify(chatProviderService).createChatChannel(any(PetAdopter.class), any(Shelter.class), anyString());
-        verify(chatProviderService).getApiKey();
-        verify(chatProviderService).getToken(anyString(), any(), any());
+        return generateTokenForUser(user, entities.petAdopter(), entities.shelter(), null);
     }
 
     /**
-     * Test case for getting the chat history for a pet adopter.
-     * It verifies that the chat history is retrieved successfully and that
-     * only the pet adopter is upserted (shelter side is null).
+     * Generates a unique channel ID for a chat session based on user emails.
+     *
+     * @param petAdopterEmail The email of the pet adopter.
+     * @param shelterEmail The email of the shelter.
+     * @return The generated channel ID.
      */
-    @Test
-    void getChatHistory_forPetAdopter_returnsChatHistorySuccessfully() {
-        when(chatUserResolver.validateUserExists(petAdopterUser.getId())).thenReturn(petAdopterUser);
-        when(chatUserResolver.resolveRoles(petAdopterUser)).thenReturn(new UserRoleEntities(null, petAdopter));
-
-        when(chatProviderService.getApiKey()).thenReturn("apiKey");
-        when(chatProviderService.getToken(anyString(), any(), any())).thenReturn("token");
-
-        ChatCredentialsResponse response = chatService.getChatHistory(petAdopterUser.getId());
-
-        assertNotNull(response);
-        assertEquals("apiKey", response.apiKey());
-        assertNull(response.channelId());
-        assertEquals("token", response.token());
-
-        verify(chatProviderService).addUser(eq(petAdopter.getId().toString()), eq(petAdopter.getFirstname()), anyString());
-        verify(chatProviderService, never()).createChatChannel(any(), any(), anyString());
+    private String generateChannelId(String petAdopterEmail, String shelterEmail) {
+        int maxLength = 14;
+        String rawId = DigestUtils.sha256Hex(petAdopterEmail + shelterEmail);
+        return rawId.substring(0, Math.min(rawId.length(), maxLength));
     }
 
     /**
-     * Test case for getting the chat history for a shelter.
-     * It verifies that only the shelter side is upserted (pet adopter side is null).
+     * Generates a chat token for a user and retrieves the credentials for accessing the chat.
+     *
+     * @param fromUser The user for whom to generate the token.
+     * @param petAdopter The pet adopter entity.
+     * @param shelter The shelter entity.
+     * @param channelId The ID of the chat channel.
+     * @return The credentials for accessing the chat.
      */
-    @Test
-    void getChatHistory_forShelter_returnsChatHistorySuccessfully() {
-        when(chatUserResolver.validateUserExists(shelterUser.getId())).thenReturn(shelterUser);
-        when(chatUserResolver.resolveRoles(shelterUser)).thenReturn(new UserRoleEntities(shelter, null));
+    private ChatCredentialsResponse generateTokenForUser(User fromUser, PetAdopter petAdopter, Shelter shelter, String channelId) {
+        var calendar = new GregorianCalendar();
+        calendar.add(Calendar.HOUR, 1);
 
-        when(chatProviderService.getApiKey()).thenReturn("apiKey");
-        when(chatProviderService.getToken(anyString(), any(), any())).thenReturn("token");
+        String token;
+        String userId;
+        String avatarUrl;
 
-        ChatCredentialsResponse response = chatService.getChatHistory(shelterUser.getId());
+        if (fromUser.getRole() == Role.PETADOPTER) {
+            userId = CHATPETUSERIDCONSTANT;
+            avatarUrl = getAvatarUrl(petAdopter.getUser().getEmail());
+            token = chatProviderService.getToken(userId, calendar.getTime(), null);
+        } else {
+            userId = CHATSHELTERUSERIDCONSTANT;
+            avatarUrl = getAvatarUrl(shelter.getUser().getEmail());
 
-        assertNotNull(response);
-        assertEquals("apiKey", response.apiKey());
-        assertNull(response.channelId());
-        assertEquals("token", response.token());
+            token = chatProviderService.getToken(userId, calendar.getTime(), null);
+        }
 
-        verify(chatProviderService).addUser(eq(shelter.getId().toString()), eq(shelter.getName()), anyString());
-        verify(chatProviderService, never()).createChatChannel(any(), any(), anyString());
-    }
-
-    /**
-     * Test case verifying that a {@link ResponseStatusException} raised by the
-     * resolver (nonexistent user) propagates out of createChatSession.
-     */
-    @Test
-    void createChatSession_whenResolverThrows_propagatesException() {
-        when(chatUserResolver.validateUserExists(999L))
-                .thenThrow(new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
-
-        assertThrows(ResponseStatusException.class, () -> chatService.createChatSession(999L, shelterUser.getId()));
-    }
-
-    /**
-     * Test case verifying that a {@link ResponseStatusException} raised by the
-     * resolver (nonexistent user) propagates out of getChatHistory.
-     */
-    @Test
-    void getChatHistory_whenResolverThrows_propagatesException() {
-        when(chatUserResolver.validateUserExists(999L))
-                .thenThrow(new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
-
-        assertThrows(ResponseStatusException.class, () -> chatService.getChatHistory(999L));
+        return new ChatCredentialsResponse(token, chatProviderService.getApiKey(), channelId, userId, avatarUrl);
     }
 }

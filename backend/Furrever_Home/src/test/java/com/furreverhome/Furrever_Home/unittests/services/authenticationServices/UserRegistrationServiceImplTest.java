@@ -56,7 +56,7 @@ class UserRegistrationServiceImplTest {
         signupRequest.setCheckRole(1);
         signupRequest.setFirstName("John");
         signupRequest.setLastName("Doe");
-        signupRequest.setPhone_number("1234567890");
+        signupRequest.setPhoneNumber("1234567890");
         signupRequest.setAddress("1234 Maple Street");
         signupRequest.setCity("Springfield");
         signupRequest.setCountry("Neverland");

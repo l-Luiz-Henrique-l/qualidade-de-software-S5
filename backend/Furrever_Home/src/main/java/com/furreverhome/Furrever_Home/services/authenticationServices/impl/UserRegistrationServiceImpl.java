@@ -72,7 +72,7 @@ public class UserRegistrationServiceImpl implements UserRegistrationService {
         PetAdopter petAdopter = new PetAdopter();
         petAdopter.setFirstname(request.getFirstName());
         petAdopter.setLastname(request.getLastName());
-        petAdopter.setPhone_number(request.getPhone_number());
+        petAdopter.setPhone_number(request.getPhoneNumber());
         petAdopter.setAddress(request.getAddress());
         petAdopter.setCity(request.getCity());
         petAdopter.setCountry(request.getCountry());

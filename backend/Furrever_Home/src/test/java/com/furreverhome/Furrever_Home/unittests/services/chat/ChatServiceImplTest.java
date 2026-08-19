@@ -1,41 +1,43 @@
 package com.furreverhome.Furrever_Home.unittests.services.chat;
 
 import com.furreverhome.Furrever_Home.dto.chat.ChatCredentialsResponse;
+import com.furreverhome.Furrever_Home.dto.chat.UserRoleEntities;
 import com.furreverhome.Furrever_Home.entities.PetAdopter;
 import com.furreverhome.Furrever_Home.entities.Shelter;
 import com.furreverhome.Furrever_Home.entities.User;
 import com.furreverhome.Furrever_Home.enums.Role;
-import com.furreverhome.Furrever_Home.repository.PetAdopterRepository;
-import com.furreverhome.Furrever_Home.repository.ShelterRepository;
-import com.furreverhome.Furrever_Home.repository.UserRepository;
 import com.furreverhome.Furrever_Home.services.chat.ChatProviderService;
 import com.furreverhome.Furrever_Home.services.chat.ChatServiceImpl;
+import com.furreverhome.Furrever_Home.services.chat.ChatUserResolver;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
-
-import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
+/**
+ * Covers chat-channel orchestration and token generation only. Role/user
+ * resolution (previously tested here indirectly through repository mocks)
+ * now has its own dedicated coverage in {@link ChatUserResolverTest}, since
+ * that logic moved to {@link ChatUserResolver}.
+ */
 @ExtendWith(MockitoExtension.class)
-public class ChatServiceImplTest {
+class ChatServiceImplTest {
+
+    private static final String API_KEY = "apiKey";
+    private static final String TOKEN = "token";
+
     @Mock
     private ChatProviderService chatProviderService;
 
     @Mock
-    private UserRepository userRepository;
-
-    @Mock
-    private PetAdopterRepository petAdopterRepository;
-
-    @Mock
-    private ShelterRepository shelterRepository;
+    private ChatUserResolver chatUserResolver;
 
     @InjectMocks
     private ChatServiceImpl chatService;
@@ -47,7 +49,6 @@ public class ChatServiceImplTest {
 
     @BeforeEach
     void setUp() {
-        // Initialize User, PetAdopter, and Shelter objects
         petAdopterUser = new User();
         petAdopterUser.setId(1L);
         petAdopterUser.setEmail("adopter@example.com");
@@ -70,152 +71,101 @@ public class ChatServiceImplTest {
     }
 
     /**
-     * Test case for creating a chat session from a Pet Adopter to a Shelter.
-     * It verifies that a chat session is created successfully.
+     * Test case for creating a chat session between a pet adopter and a shelter.
+     * It verifies that a chat session is created successfully once the resolver
+     * has identified both sides.
      */
     @Test
-    void createChatSession_fromPetAdopterToShelter_createsSessionSuccessfully() throws Exception {
-        // Mock the repository and service method responses
-        when(userRepository.findById(petAdopterUser.getId())).thenReturn(Optional.of(petAdopterUser));
-        when(userRepository.findById(shelterUser.getId())).thenReturn(Optional.of(shelterUser));
-        when(petAdopterRepository.findByUserId(petAdopterUser.getId())).thenReturn(Optional.of(petAdopter));
-        when(shelterRepository.findByUserId(shelterUser.getId())).thenReturn(Optional.of(shelter));
+    void createChatSession_createsSessionSuccessfully() {
+        when(chatUserResolver.validateUserExists(petAdopterUser.getId())).thenReturn(petAdopterUser);
+        when(chatUserResolver.validateUserExists(shelterUser.getId())).thenReturn(shelterUser);
+        when(chatUserResolver.resolveRoles(petAdopterUser, shelterUser))
+                .thenReturn(new UserRoleEntities(shelter, petAdopter));
 
         doNothing().when(chatProviderService).createChatChannel(any(), any(), any());
-        when(chatProviderService.getApiKey()).thenReturn("apiKey");
-        when(chatProviderService.getToken(any(), any(), any())).thenReturn("token");
+        when(chatProviderService.getApiKey()).thenReturn(API_KEY);
+        when(chatProviderService.getToken(any(), any(), any())).thenReturn(TOKEN);
 
-        // Call the method under test
         ChatCredentialsResponse response = chatService.createChatSession(petAdopterUser.getId(), shelterUser.getId());
 
-        // Assert the response is as expected
         assertNotNull(response);
-        assertEquals("apiKey", response.apiKey());
-        assertEquals("token", response.token());
+        assertEquals(API_KEY, response.apiKey());
+        assertEquals(TOKEN, response.token());
 
-        // Verify interactions with mocks
-        verify(petAdopterRepository).findByUserId(petAdopterUser.getId());
-        verify(shelterRepository).findByUserId(shelterUser.getId());
+        verify(chatUserResolver).resolveRoles(petAdopterUser, shelterUser);
         verify(chatProviderService).createChatChannel(any(PetAdopter.class), any(Shelter.class), anyString());
         verify(chatProviderService).getApiKey();
         verify(chatProviderService).getToken(anyString(), any(), any());
     }
 
     /**
-     * Test case for creating a chat session from a Shelter to a Pet Adopter.
-     * It verifies that a chat session is created successfully.
+     * Test case for getting the chat history for a pet adopter.
+     * It verifies that the chat history is retrieved successfully and that
+     * only the pet adopter is upserted (shelter side is null).
      */
     @Test
-    void createChatSession_fromShelterToPetAdopter_createsSessionSuccessfully() throws Exception {
-        // Mock the repository and service method responses
-        when(userRepository.findById(petAdopterUser.getId())).thenReturn(Optional.of(petAdopterUser));
-        when(userRepository.findById(shelterUser.getId())).thenReturn(Optional.of(shelterUser));
-        when(petAdopterRepository.findByUserId(petAdopterUser.getId())).thenReturn(Optional.of(petAdopter));
-        when(shelterRepository.findByUserId(shelterUser.getId())).thenReturn(Optional.of(shelter));
+    void getChatHistory_forPetAdopter_returnsChatHistorySuccessfully() {
+        when(chatUserResolver.validateUserExists(petAdopterUser.getId())).thenReturn(petAdopterUser);
+        when(chatUserResolver.resolveRoles(petAdopterUser)).thenReturn(new UserRoleEntities(null, petAdopter));
 
-        doNothing().when(chatProviderService).createChatChannel(any(), any(), any());
-        when(chatProviderService.getApiKey()).thenReturn("apiKey");
-//        when(chatProviderService.getShelterChatUserId(anyLong())).thenReturn("shelterId");
-        when(chatProviderService.getToken(any(), any(), any())).thenReturn("token");
+        when(chatProviderService.getApiKey()).thenReturn(API_KEY);
+        when(chatProviderService.getToken(anyString(), any(), any())).thenReturn(TOKEN);
 
-        // Call the method under test
-        ChatCredentialsResponse response = chatService.createChatSession(shelterUser.getId(), petAdopterUser.getId());
-
-        // Assert the response is as expected
-        assertNotNull(response);
-        assertEquals("apiKey", response.apiKey());
-        assertEquals("token", response.token());
-
-        // Verify interactions with mocks
-        verify(petAdopterRepository).findByUserId(petAdopterUser.getId());
-        verify(shelterRepository).findByUserId(shelterUser.getId());
-        verify(chatProviderService).createChatChannel(any(PetAdopter.class), any(Shelter.class), anyString());
-        verify(chatProviderService).getApiKey();
-        verify(chatProviderService).getToken(anyString(), any(), any());
-    }
-
-    /**
-     * Test case for getting the chat history for a Pet Adopter.
-     * It verifies that the chat history is retrieved successfully.
-     */
-    @Test
-    void getPetChatHistory_withValidUserId_returnsChatHistorySuccessfully() throws Exception {
-        // Assuming getChatHistory simply validates the user and returns a token
-        when(userRepository.findById(petAdopterUser.getId())).thenReturn(Optional.of(petAdopterUser));
-        when(petAdopterRepository.findByUserId(petAdopterUser.getId())).thenReturn(Optional.of(petAdopter));
-
-        when(chatProviderService.getApiKey()).thenReturn("apiKey");
-        when(chatProviderService.getToken(anyString(), any(), any())).thenReturn("token");
-
-        // Call the method under test
         ChatCredentialsResponse response = chatService.getChatHistory(petAdopterUser.getId());
 
-        // Assert the response is as expected
         assertNotNull(response);
-        assertEquals("apiKey", response.apiKey());
-        assertNull(response.channelId()); // Expected null channelId for chat history
-        assertEquals("token", response.token());
+        assertEquals(API_KEY, response.apiKey());
+        assertNull(response.channelId());
+        assertEquals(TOKEN, response.token());
 
-        // Verify interactions with mocks
-        verify(userRepository).findById(anyLong());
-        verify(petAdopterRepository).findByUserId(petAdopterUser.getId());
+        verify(chatProviderService).addUser(eq(petAdopter.getId().toString()), eq(petAdopter.getFirstname()), anyString());
         verify(chatProviderService, never()).createChatChannel(any(), any(), anyString());
-        verify(chatProviderService).getApiKey();
-        verify(chatProviderService).getToken(anyString(), any(), any());
     }
 
     /**
-     * Test case for getting the chat history for a Shelter.
-     * It verifies that the chat history is retrieved successfully.
+     * Test case for getting the chat history for a shelter.
+     * It verifies that only the shelter side is upserted (pet adopter side is null).
      */
     @Test
-    void getShelterChatHistory_withValidUserId_returnsChatHistorySuccessfully() throws Exception {
-        when(userRepository.findById(shelterUser.getId())).thenReturn(Optional.of(shelterUser));
-        when(shelterRepository.findByUserId(shelterUser.getId())).thenReturn(Optional.of(shelter));
+    void getChatHistory_forShelter_returnsChatHistorySuccessfully() {
+        when(chatUserResolver.validateUserExists(shelterUser.getId())).thenReturn(shelterUser);
+        when(chatUserResolver.resolveRoles(shelterUser)).thenReturn(new UserRoleEntities(shelter, null));
 
-        when(chatProviderService.getApiKey()).thenReturn("apiKey");
-        when(chatProviderService.getToken(anyString(), any(), any())).thenReturn("token");
+        when(chatProviderService.getApiKey()).thenReturn(API_KEY);
+        when(chatProviderService.getToken(anyString(), any(), any())).thenReturn(TOKEN);
 
-        // Call the method under test
         ChatCredentialsResponse response = chatService.getChatHistory(shelterUser.getId());
 
-        // Assert the response is as expected
         assertNotNull(response);
-        assertEquals("apiKey", response.apiKey());
-        assertNull(response.channelId()); // Expected null channelId for chat history
-        assertEquals("token", response.token());
+        assertEquals(API_KEY, response.apiKey());
+        assertNull(response.channelId());
+        assertEquals(TOKEN, response.token());
 
-        // Verify interactions with mocks
-        verify(userRepository).findById(anyLong());
-        verify(shelterRepository).findByUserId(shelterUser.getId());
+        verify(chatProviderService).addUser(eq(shelter.getId().toString()), eq(shelter.getName()), anyString());
         verify(chatProviderService, never()).createChatChannel(any(), any(), anyString());
-        verify(chatProviderService).getApiKey();
-        verify(chatProviderService).getToken(anyString(), any(), any());
     }
 
     /**
-     * Test case for creating a chat session with a nonexistent user ID.
-     * It verifies that a ResponseStatusException is thrown.
+     * Test case verifying that a {@link ResponseStatusException} raised by the
+     * resolver (nonexistent user) propagates out of createChatSession.
      */
     @Test
-    void createChatSession_withNonexistentUserId_throwsResponseStatusException() {
-        long nonexistentUserId = 999L;
-        when(userRepository.findById(nonexistentUserId)).thenReturn(Optional.empty());
+    void createChatSession_whenResolverThrows_propagatesException() {
+        when(chatUserResolver.validateUserExists(999L))
+                .thenThrow(new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
 
-        assertThrows(ResponseStatusException.class, () -> chatService.createChatSession(nonexistentUserId, petAdopterUser.getId()));
-        assertThrows(ResponseStatusException.class, () -> chatService.createChatSession(petAdopterUser.getId(), nonexistentUserId));
+        assertThrows(ResponseStatusException.class, () -> chatService.createChatSession(999L, shelterUser.getId()));
     }
 
     /**
-     * Test case for getting the chat history with a nonexistent user ID.
-     * It verifies that a ResponseStatusException is thrown.
+     * Test case verifying that a {@link ResponseStatusException} raised by the
+     * resolver (nonexistent user) propagates out of getChatHistory.
      */
     @Test
-    void getChatHistory_withNonexistentUserId_throwsResponseStatusException() {
-        long nonexistentUserId = 999L; // Assuming this ID doesn't exist
-        when(userRepository.findById(nonexistentUserId)).thenReturn(Optional.empty());
+    void getChatHistory_whenResolverThrows_propagatesException() {
+        when(chatUserResolver.validateUserExists(999L))
+                .thenThrow(new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
 
-        assertThrows(ResponseStatusException.class, () -> chatService.getChatHistory(nonexistentUserId));
+        assertThrows(ResponseStatusException.class, () -> chatService.getChatHistory(999L));
     }
-
 }
