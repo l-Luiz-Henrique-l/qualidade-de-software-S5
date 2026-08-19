@@ -17,9 +17,23 @@ export const validatePassword = (password) => {
     const digitRegex = /\d/;
     const specialCharRegex = /[!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?]/;
     const numericalSequenceRegex = /(012|123|234|345|456|567|678|789)/;
-    const alphabeticalSequenceRegex = /(abc|bcd|cde|def|efg|fgh|ghi|hij|ijk|jkl|klm|lmn|mno|nop|opq|pqr|qrs|rst|stu|tuv|uvw|vwx|wxy|xyz)/;
     const qwertySequenceRegex = /(qwerty|asdfgh|zxcvbn)/;
     const whitespaceRegex = /\s/;
+
+    // Equivalent to /(abc|bcd|cde|...|xyz)/ but without the excessive
+    // regex alternation complexity (Sonar S5843): checks for any three
+    // consecutive lowercase letters in alphabetical order.
+    const hasAlphabeticalSequence = (value) => {
+        for (let i = 0; i < value.length - 2; i++) {
+            const a = value.codePointAt(i);
+            const b = value.codeCodeAt(i + 1);
+            const c = value.codeCodeAt(i + 2);
+            if (a >= 97 && a <= 120 && b === a + 1 && c === a + 2) {
+                return true;
+            }
+        }
+        return false;
+    };
 
     const errors = [];
 
@@ -38,7 +52,7 @@ export const validatePassword = (password) => {
     if (numericalSequenceRegex.test(password)) {
         errors.push("* Password must not contain numerical sequences.");
     }
-    if (alphabeticalSequenceRegex.test(password)) {
+    if (hasAlphabeticalSequence(password)) {
         errors.push("* Password must not contain alphabetical sequences.");
     }
     if (qwertySequenceRegex.test(password)) {
