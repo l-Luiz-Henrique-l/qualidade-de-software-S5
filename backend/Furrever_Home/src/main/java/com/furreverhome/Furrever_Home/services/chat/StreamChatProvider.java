@@ -3,6 +3,7 @@ package com.furreverhome.Furrever_Home.services.chat;
 import com.furreverhome.Furrever_Home.dto.chat.UserRoleEntities;
 import com.furreverhome.Furrever_Home.entities.PetAdopter;
 import com.furreverhome.Furrever_Home.entities.Shelter;
+import com.furreverhome.Furrever_Home.exception.ChatChannelCreationException;
 import io.getstream.chat.java.exceptions.StreamException;
 import io.getstream.chat.java.models.Channel;
 import io.getstream.chat.java.models.User;
@@ -17,8 +18,8 @@ import static com.furreverhome.Furrever_Home.services.chat.ChatUtils.getAvatarUr
 @RequiredArgsConstructor
 public class StreamChatProvider implements ChatProviderService {
 
-    private final String CHATPETUSERIDCONSTANT = "testpetuser1";
-    private final String CHATSHELTERUSERIDCONSTANT = "testshelteruser1";
+    private static final String CHAT_PET_USER_ID_CONSTANT = "testpetuser1";
+    private static final String CHAT_SHELTER_USER_ID_CONSTANT = "testshelteruser1";
 
     @Value("${io.getstream.chat.apiKey}")
     private String apiKey;
@@ -43,9 +44,9 @@ public class StreamChatProvider implements ChatProviderService {
     @Override
     public void createChatChannel(PetAdopter petAdopter, Shelter shelter, String channelId) {
         // Upsert both users
-        var petStreamUser = upsertUser(CHATPETUSERIDCONSTANT, petAdopter.getFirstname(),
+        var petStreamUser = upsertUser(CHAT_PET_USER_ID_CONSTANT, petAdopter.getFirstname(),
                 getAvatarUrl(petAdopter.getUser().getEmail()));
-        var shelterStreamUser = upsertUser(CHATSHELTERUSERIDCONSTANT, shelter.getName(),
+        var shelterStreamUser = upsertUser(CHAT_SHELTER_USER_ID_CONSTANT, shelter.getName(),
                 getAvatarUrl(shelter.getUser().getEmail()));
 
         try {
@@ -57,7 +58,7 @@ public class StreamChatProvider implements ChatProviderService {
         } catch (StreamException e) {
             // Duplicate is a false positive so allow it.
             if (!e.getLocalizedMessage().contains("Duplicate")) {
-                throw new RuntimeException(e);
+                throw new ChatChannelCreationException(e);
             }
         }
     }
