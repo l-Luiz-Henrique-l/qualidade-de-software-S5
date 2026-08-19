@@ -6,7 +6,7 @@ import com.furreverhome.Furrever_Home.utils.jgravatar.GravatarRating;
 
 public class ChatUtils {
 
-    private final static int gravatarSize = 50;
+    private static final int GRAVATAR_SIZE = 50;
 
     private ChatUtils() {
     }
@@ -19,7 +19,7 @@ public class ChatUtils {
      */
     public static String getAvatarUrl(String email) {
         Gravatar gravatar = new Gravatar();
-        gravatar.setSize(gravatarSize);
+        gravatar.setSize(GRAVATAR_SIZE);
         gravatar.setRating(GravatarRating.GENERAL_AUDIENCES);
         gravatar.setDefaultImage(GravatarDefaultImage.IDENTICON);
         return gravatar.getUrl(email);
