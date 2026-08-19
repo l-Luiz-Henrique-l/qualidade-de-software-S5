@@ -1,5 +1,6 @@
 package com.furreverhome.Furrever_Home.dto.auth;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonTypeName;
 import lombok.Data;
 
@@ -11,7 +12,8 @@ public class PetAdopterSignupRequest extends SignupRequest {
 
     private String lastName;
 
-    private String phone_number;
+    @JsonProperty("phone_number")
+    private String phoneNumber;
 
     private String address;
 
