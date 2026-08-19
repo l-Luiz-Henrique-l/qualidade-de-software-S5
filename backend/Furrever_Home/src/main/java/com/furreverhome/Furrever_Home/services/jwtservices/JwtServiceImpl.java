@@ -24,7 +24,7 @@ import java.util.function.Function;
 public class JwtServiceImpl implements JwtService {
 
     private final UserRepository userRepository;
-    private final int tokenPeriod = 1000 * 60 * 60 * 2;
+    private static final int TOKEN_PERIOD_MS = 1000 * 60 * 60 * 2;
 
     /**
      * HMAC signing key, resolved from the JWT_SECRET_KEY environment
@@ -67,7 +67,7 @@ public class JwtServiceImpl implements JwtService {
     public String generateToken(UserDetails userDetails) {
         return Jwts.builder().setSubject(userDetails.getUsername())
                 .setIssuedAt(new Date(System.currentTimeMillis()))
-                .setExpiration(new Date(System.currentTimeMillis() + tokenPeriod))
+                .setExpiration(new Date(System.currentTimeMillis() + TOKEN_PERIOD_MS))
                 .signWith(getSigningKey(), SignatureAlgorithm.HS256).compact();
     }
 
@@ -81,7 +81,7 @@ public class JwtServiceImpl implements JwtService {
     public String generateRefreshToken(Map<String, Object> extraClaims, UserDetails userDetails) {
         return Jwts.builder().setClaims(extraClaims).setSubject(userDetails.getUsername())
                 .setIssuedAt(new Date(System.currentTimeMillis()))
-                .setExpiration(new Date(System.currentTimeMillis() + tokenPeriod))
+                .setExpiration(new Date(System.currentTimeMillis() + TOKEN_PERIOD_MS))
                 .signWith(getSigningKey(), SignatureAlgorithm.HS256).compact();
     }
 
