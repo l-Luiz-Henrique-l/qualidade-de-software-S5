@@ -143,7 +143,7 @@ public class PetAdopterServiceImpl implements PetAdopterService {
         Optional<Pet> optionalPet = petRepository.findById(petAdoptionRequestDto.getPetID());
         if (optionalPet.isPresent() && optionalPetAdopter.isPresent()) {
             Pet pet = optionalPet.get();
-            if (pet.isAdopted() == true ) {
+            if (pet.isAdopted()) {
                 return new GenericResponse("Pet already adopted");
             } else if (requestExists(petAdoptionRequestDto.getPetID(), petAdoptionRequestDto.getPetAdopterID())) {
                 return new GenericResponse("Pet adoption request already exists.");
