@@ -14,7 +14,6 @@ const ShelterTable = () => {
 
 
     const [shelters, setShelters] = useState([])
-    const [loading, setLoading] = useState(false)
 
     const navigate = useNavigate();
 
@@ -22,6 +21,16 @@ const ShelterTable = () => {
     const handleChange = (e) => {
         setSearch(e.target.value)
     }
+
+    const renderStatusChip = (row, value) => {
+        if (!row.accepted && !value) {
+            return <Chip color="blue" value="Pending" />;
+        }
+        if (row.accepted) {
+            return <Chip color="green" value="Verified" />;
+        }
+        return <Chip color="red" value="Rejected" />;
+    };
 
     const columns = [
         { field: 'id', headerName: 'ShelterID', width: 90 },
@@ -36,12 +45,7 @@ const ShelterTable = () => {
             headerName: 'Status',
             width: 150,
             editable: true,
-            renderCell: (param) => {
-                return (
-                    (!param.row.accepted && !param.value) ? <Chip color="blue" value="Pending" /> : (param.row.accepted) ? <Chip color="green" value="Verified" /> : <Chip color="red" value="Rejected" />
-                )
-
-            }
+            renderCell: (param) => renderStatusChip(param.row, param.value)
         },
         {
             field: 'contact',
@@ -55,23 +59,23 @@ const ShelterTable = () => {
             width: 110,
             editable: true,
         },
-        {
+{
             field: 'image',
             headerName: 'Image',
             width: 110,
             renderCell: (param) => {
                 return (
-                    <img src={param.value} width="50px" height="50px" />
+                    <img src={param.value} alt={param.row.name || "Imagem do item"} width="50px" height="50px" />
                 )
             }
         },
-        {
+{
             field: 'license',
             headerName: 'Licence',
             width: 110,
             renderCell: (param) => {
                 return (
-                    <img src={param.value} width="50px" height="50px" />
+                    <img src={param.value} alt="Licença" width="50px" height="50px" />
                 )
             }
         },
@@ -91,11 +95,10 @@ const ShelterTable = () => {
                     (!prop.row.rejected && !prop.row.accepted) ?
 
 
-                        <div className="flex gap-2">
-                            <button className='btn btn-primary' onClick={() => { approve(prop.row.id) }}>Approve</button>
-                            <button className='btn btn-outline' onClick={() => { reject(prop.row.id) }}>Reject</button>
+                       <div className="flex gap-2">
+                            <button type="button" className='btn btn-primary' onClick={() => { approve(prop.row.id) }}>Approve</button>
+                            <button type="button" className='btn btn-outline' onClick={() => { reject(prop.row.id) }}>Reject</button>
                         </div>
-
                         :
                         <></>
 
@@ -133,7 +136,6 @@ const ShelterTable = () => {
         getAllSheltersForAdmin()
             .then(response => {
                 setShelters(response.data)
-                setLoading(true)
             })
             .catch(error => {
                 console.log(error);
