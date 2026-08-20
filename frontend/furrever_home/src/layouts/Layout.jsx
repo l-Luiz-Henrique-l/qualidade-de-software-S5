@@ -4,7 +4,6 @@ import Header from '../components/Header'
 import { readLocalStorage, saveLocalStorage,deleteLocalStorage } from '../utils/helper';
 import axios from 'axios';
 import { Spinner } from '@material-tailwind/react';
-import { useNavigate } from 'react-router';
 
 const Layout = ({ children }) => {
 
@@ -18,7 +17,7 @@ const Layout = ({ children }) => {
     const parseJwt = (token) => {        
         const decode = JSON.parse(atob(token.split('.')[1]));
 
-        if (decode.exp * 1000 < new Date().getTime()) {
+        if (decode.exp * 1000 < Date.now()) {
             handleLogout();
             console.log('Time Expired');
         }

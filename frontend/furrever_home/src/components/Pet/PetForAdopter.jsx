@@ -1,10 +1,9 @@
 import { useState , React, useEffect} from 'react'
 import { useLocation } from 'react-router-dom'
-import { readLocalStorage } from '../../utils/helper'
 import PetDetail from './PetDetail'
 import ShelterDetail from './ShelterDetail'
 import { getPetInfo } from '../../service/api/petAdopterService'
-import { ToastContainer, toast } from "react-toastify";
+import { toast } from "react-toastify";
 
 const PetForAdopter = () => {
     

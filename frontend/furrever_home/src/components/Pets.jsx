@@ -135,7 +135,7 @@ const Pets = () => {
                       setPetIndex(index)
                     }
 
-                  } className='cursor-pointer relative' key={index}>
+                  } className='cursor-pointer relative' key={pet.id}>
                     {/* Overlay */}
                     <div className={`w-full h-full absolute rounded-full ${petIndex === index ? 'border-2 border-white' : 'bg-black/40 '}`}></div>
                     <img src={pet.image} width={95} height={95} draggable='false'></img>

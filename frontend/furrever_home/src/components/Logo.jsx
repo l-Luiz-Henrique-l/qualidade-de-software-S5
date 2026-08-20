@@ -1,5 +1,5 @@
 import React from 'react'
-import ImgLogo from '/img/logo/LogoWithText_NoBG.png'
+import ImgLogo from '../img/logo/LogoWithText_NoBG.png'
 import { Link } from 'react-router-dom'
 
 const Logo = () => {

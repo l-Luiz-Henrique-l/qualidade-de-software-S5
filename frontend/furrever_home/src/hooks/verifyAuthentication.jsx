@@ -7,7 +7,7 @@ const verifyAuthentication = () => {
     if (user) {
         return { user, userRole }
     } else {
-        return false
+        return null
     }
 }
 

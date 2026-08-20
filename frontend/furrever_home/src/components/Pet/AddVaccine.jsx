@@ -1,15 +1,9 @@
-import React from 'react'
-import { useState } from 'react';
+import React, { useState } from 'react'
 import {
-    Button,
     Dialog,
     Card,
-    CardHeader,
     CardBody,
-    CardFooter,
     Typography,
-    Input,
-    Checkbox,
 
 } from "@material-tailwind/react";
 import { useNavigate } from "react-router-dom";
@@ -17,7 +11,7 @@ import { toast } from "react-toastify";
 import { addVaccine } from '../../service/api/shelterService';
 
 const AddVaccine = ({petId}) => {
-    const [open, setOpen] = React.useState(false);
+    const [open, setOpen] = useState(false);
     const handleOpen = () => setOpen((cur) => !cur);
     const navigate = useNavigate();
 

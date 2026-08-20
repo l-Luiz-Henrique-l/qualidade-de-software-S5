@@ -6,7 +6,7 @@ import { useNavigate } from 'react-router-dom'
 import { toast } from "react-toastify"
 import PetCard from '../components/Card/PetCard'
 import ShelterCard from '../components/Card/ShelterCard'
-import { readLocalStorage, saveLocalStorage } from '../utils/helper'
+import { readLocalStorage } from '../utils/helper'
 import { getPetAdopterProfile, searchShelter, getAllShelters, searchPet } from '../service/api/petAdopterService'
 
 const PetAdopterHome = () => {
@@ -18,19 +18,10 @@ const PetAdopterHome = () => {
   const [type, setType] = useState("city");
   const [userCity, setUserCity] = useState("");
   const id = readLocalStorage("id");
-  const [open, setOpen] = React.useState(0);
-
-  const handleOpen = (value) => {
-    setOpen(open === value ? 0 : value);
-  };
 
   useEffect(() => {
-    // navigate(0)
-
     getPetAdopterProfile(id)
       .then(response => {
-
-        // saveLocalStorage("User", JSON.stringify(response.data));
         setSearchQuery(response.data.city)
         setUserCity(response.data.city)
         return response.data.city

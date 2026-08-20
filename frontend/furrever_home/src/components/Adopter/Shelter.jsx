@@ -10,7 +10,6 @@ const Shelter = () => {
     const { id } = useParams()
     const { state } = useLocation()
 
-    const [shelter, setShelter] = useState({})
     const [pets, setPets] = useState({})
     const [loading, setLoading] = useState(false)
     const navigate = useNavigate()
@@ -26,9 +25,8 @@ const Shelter = () => {
     useEffect(() => {
 
         getShelterById(id)
-            .then((response) => {
+            .then(() => {
                 setLoading(true)
-                setShelter(response.data)
             }
             )
             .catch(error => {
@@ -63,14 +61,14 @@ const Shelter = () => {
 
                                     <div className="flex flex-col items-center">
 
-                                        <img src={state.shelter.image} className="w-32 h-32 bg-gray-300 rounded-full mb-4 shrink-0">
+                                        <img src={state.shelter.image} alt={state.shelter.name || "Imagem do abrigo"} className="w-32 h-32 bg-gray-300 rounded-full mb-4 shrink-0">
 
                                         </img>
                                         <h1 className="text-xl font-bold">{state.shelter.name}</h1>
                                         {/* <p className="text-gray-700">Capacity: {user.capacity}</p> */}
                                         <div className="mt-6 flex flex-wrap gap-4 justify-center">
                                             <Link to={`/chat/${id}`}>
-                                                <button className='btn btn-primary'>Chat</button>
+                                                <button className='btn btn-primary' type="button">Chat</button>
                                             </Link>
                                         </div>
                                     </div>
@@ -107,11 +105,7 @@ const Shelter = () => {
                                                             shelterCity={pet.shelter.city}
                                                             shelterContact={pet.shelter.contact}
                                                             petId={pet.petId}
-                                                            handleClick={() => navigate("/adopter/pet", {
-                                                                state: {
-                                                                    id: pet.petID
-                                                                }
-                                                            })}
+                                                            handleClick={() => handlePetClick(pet.petID)}
                                                         />)
 
 

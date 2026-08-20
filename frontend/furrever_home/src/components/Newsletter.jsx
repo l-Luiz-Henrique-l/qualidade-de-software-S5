@@ -1,7 +1,7 @@
 import React from 'react';
 
 import { HiOutlineArrowNarrowRight } from 'react-icons/hi';
-import DogImage from '/img/newsletter/dog.png';
+import DogImage from '../img/newsletter/dog.png';
 const Newsletter = () => {
   return (
     <section>
@@ -12,7 +12,7 @@ const Newsletter = () => {
 
             <div className=''>
 
-              <button className='btn btn-primary'>Blogs<HiOutlineArrowNarrowRight /></button>
+              <button type="button" className='btn btn-primary'>Blogs<HiOutlineArrowNarrowRight /></button>
             </div>
           </div>
         </div>

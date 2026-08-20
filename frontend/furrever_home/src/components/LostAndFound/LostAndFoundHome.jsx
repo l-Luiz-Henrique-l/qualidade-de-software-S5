@@ -6,13 +6,11 @@ import {
     TabsHeader,
 } from "@material-tailwind/react";
 import React, { useState, useEffect } from "react";
-import { readLocalStorage, saveLocalStorage } from '../../utils/helper';
+import { readLocalStorage } from '../../utils/helper';
 
-import PetCard from "../../components/Card/PetCard";
-// import pets from "../../dummydata/pets";
 import RegisterLostPet from "./RegisterLostPet";
 
-import LostPetCard from "../../components/Card/LostPetCard";
+import LostPetCard from "../Card/LostPetCard";
 import { getAllLostPets, getLostPetsByUser } from "../../service/api/lostPetService";
 
 
@@ -95,7 +93,6 @@ const LostAndFoundHome = () => {
                                         email={pet.email}
                                         petImage={pet.petImage}
                                         tab = "1"
-                                        // onClick={handlePetClick}
 
                                         />)
                                 })
@@ -110,7 +107,6 @@ const LostAndFoundHome = () => {
                     <RegisterLostPet
                         setChange={setChange}
                     />
-                    {/* <UpdateLostPet /> */}
                     <div className="grid gap-10 grid-cols-1 m-5 md:grid-cols-4 p-3 sm:p-8">
                         {
                             particularloading
@@ -131,7 +127,6 @@ const LostAndFoundHome = () => {
                                             petImage={pet.petImage}
                                             setChange={setChange}
 
-                                            // handleClick={UpdateLostPet}
                                         />)
                                 })
                                 :

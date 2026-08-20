@@ -1,8 +1,6 @@
 import React from 'react';
 
-import pretitleImg from '/img/hero/pretitle-img.svg'
-import ArrowsRight from '/img/hero/stroke-twist.svg'
-import Header from './Header'
+import ArrowsRight from '../img/hero/stroke-twist.svg'
 
 const Hero = () => {
   return (
@@ -19,7 +17,7 @@ const Hero = () => {
 
           <h1 className='text-5xl lg:text-8xl uppercase font-bold -tracking-tighter-[0.05em] mb-10'>Where pets<br />
             <span>are</span><br /><span className='text-orange'>Family</span> </h1>
-          <button className='btn btn-orange mx-auto'>
+          <button type="button" className='btn btn-orange mx-auto'>
             About Us
           </button>
         </div>

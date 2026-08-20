@@ -33,7 +33,7 @@ const PetCard = ({
                 <img
                     className="w-52 h-52 cursor-pointer transition duration-200 ease-in-out transform hover:scale-110 rounded-full"
                     src={petImage}
-                    alt={petImage}
+                    alt={thumbnailAlt}
                 />
             </div>
             <h3 className="pt-5 text-primary block">

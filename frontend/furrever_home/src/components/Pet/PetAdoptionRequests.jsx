@@ -1,13 +1,10 @@
-import React, { useEffect } from 'react';
-import { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
     Card,
     CardHeader,
     Typography,
-    Avatar,
 } from "@material-tailwind/react";
 import { DataGrid } from '@mui/x-data-grid';
-import { readLocalStorage } from '../../utils/helper'
 import { useLocation } from 'react-router-dom'
 import { toast } from 'react-toastify'
 import { getAdoptionRequests } from '../../service/api/shelterService'
@@ -33,10 +30,6 @@ const PetAdoptionRequests = () => {
         })
     },[])
 
-    const handleChatClick = (adopterId) => {
-        toast.info("Redirect to chat feature")
-    }
-
     const columns = [
         { field: 'id', headerName: 'Adopter ID', width: 120 },
         { field: 'firstname', headerName: 'First Name', width: 150 },
@@ -44,17 +37,6 @@ const PetAdoptionRequests = () => {
         { field: 'phone_number', headerName: 'Contact', width: 150 },
         { field: 'address', headerName: 'Address', width: 200 },
         { field: 'city', headerName: 'City', width: 150 },
-        // {
-        //     field: 'chat',
-        //     headerName: 'Chat',
-        //     width: 100,
-        //     renderCell: (params) => (
-        //         <Avatar
-        //             onClick={() => handleChatClick(params.row.adopterId)}
-        //             alt="Chat"
-        //         />
-        //     )
-        // }
     ];
 
     return (
