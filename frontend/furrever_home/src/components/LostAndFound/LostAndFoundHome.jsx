@@ -20,7 +20,6 @@ const LostAndFoundHome = () => {
     const [pets, setPets] = useState([]);
     const [particularPet, setParticularPet] = useState({})
     const [loading, setLoading] = useState(false)
-    const [particularloading, setParticularLoading] = useState(false)
     const [change, setChange] = useState(false)
 
 

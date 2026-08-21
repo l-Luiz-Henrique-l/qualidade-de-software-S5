@@ -17,12 +17,7 @@ import { getChatFrom } from '../../service/api/chatService';
 import { Spinner } from "@material-tailwind/react";
 
 import "stream-chat-react/dist/css/index.css";
-// http://localhost:8080/api/chats/from/3/to/2
 
-
-
-// const filters = { type: "messaging", members: { $in: ["little-wood-9"] } };
-// // TS tweak No1
 const sort = { last_message_at: -1 };
 
 const AdopterChat = () => {
@@ -30,24 +25,8 @@ const AdopterChat = () => {
   const userid = readLocalStorage("id")
   const User = JSON.parse(readLocalStorage("User"))
 
-  const [data, setData] = useState(null)
-  const [loading, setLoading] = useState(false)
-
   const { shelterId } = useParams();
 
-  // useEffect(()=>{
-  //     // axios.get(`http://localhost:8080/api/chats/from/${userid}/to/${id}`)
-  //     // .then()
-
-
-  // },[])
-
-  // Assuming you fetch these values from the backend somehow
-  // const userToken = token; // from backend
-  // const apiKey = data.apikey; // from backend
-  // const userId = data.userChatId; // from backend
-  // const channelId = data.channelId; // from backend
-  // TS tweak No2
   const [chatClient, setChatClient] = useState(null);
   const [activeChannel, setActiveChannel] = useState(null);
   // Filter channels by tag
@@ -84,19 +63,13 @@ const AdopterChat = () => {
 
   useEffect(() => {
     getChatFrom(userid, shelterId)
-      .then(response => {
-
-        // setData(response.data)       
-        return response.data
-      })
+      .then(response => response.data)
       .then(data => {
-
         initChat(data)
       })
       .catch(error => {
         console.log(error);
       })
-    // initChat();
     // Make sure to disconnect the user when the component unmounts
     return () => {
       if (chatClient) {
@@ -110,46 +83,21 @@ const AdopterChat = () => {
   }
 
   return (
-
-    loading
-      ?
-      <></>
-      :
-      // <Chat client={chatClient}>
-      //   {/* Use filters to only show channels with the specified tag */}
-      //   <ChannelList
-      //     filters={filters}
-      //     sort={sort}
-      //     setActiveChannel={setActiveChannel}
-      //   />
-      //   {activeChannel && (
-      //     <Channel channel={activeChannel}>
-      //       <Window>
-      //         <ChannelHeader />
-      //         <VirtualizedMessageList />
-      //         <MessageInput />
-      //       </Window>
-      //       <Thread />
-      //     </Channel>
-      //   )}
-      // </Chat>
-
-      <Chat client={chatClient}>
-        <ChannelList filters={filters} sort={sort} />
-        <Channel>
-          <Window>
-            <ChannelHeader />
-            <VirtualizedMessageList
-              additionalVirtuosoProps={{
-                increaseViewportBy: { top: 400, bottom: 200 },
-              }}
-            />
-            <MessageInput />
-          </Window>
-          <Thread />
-        </Channel>
-      </Chat>
-
+    <Chat client={chatClient}>
+      <ChannelList filters={filters} sort={sort} />
+      <Channel>
+        <Window>
+          <ChannelHeader />
+          <VirtualizedMessageList
+            additionalVirtuosoProps={{
+              increaseViewportBy: { top: 400, bottom: 200 },
+            }}
+          />
+          <MessageInput />
+        </Window>
+        <Thread />
+      </Channel>
+    </Chat>
   );
 };
 

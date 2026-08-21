@@ -6,8 +6,6 @@ import { getPetsForShelter, getShelterProfile } from '../service/api/shelterServ
 
 const ShelterHome = ({ children }) => {
 
-  const [search, setSearch] = useState('');
-
   const [change, setChange] = useState(false)
   const [pets, setPets] = useState([])
   const sid = readLocalStorage("shelterID");

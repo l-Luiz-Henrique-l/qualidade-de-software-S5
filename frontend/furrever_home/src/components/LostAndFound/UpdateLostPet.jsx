@@ -1,20 +1,16 @@
-import { PencilIcon } from "@heroicons/react/24/solid";
-import {
-    Card,
-    CardBody,
-    Dialog,
-    Typography
-} from "@material-tailwind/react";
-import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { readLocalStorage } from '../../utils/helper';
+import React from "react";
 import { updateLostPet } from "../../service/api/lostPetService";
 import { useFormSubmit } from '../../hooks/useFormSubmit';
+import { useFormFields } from '../../hooks/useFormFields';
+import { useImageDataUrl } from '../../hooks/useImageDataUrl';
+import FormField from '../Form/FormField';
+import ImageUploadField from '../Form/ImageUploadField';
+import FormDialog from '../Form/FormDialog';
 
-const UpdatePetDetails = ({ pets,setChange }) => {
+const UpdateLostPet = ({ pets, setChange }) => {
     const [open, setOpen] = React.useState(false);
     const handleOpen = () => setOpen((cur) => !cur);
-    const navigate = useNavigate();
+    const { readImage } = useImageDataUrl();
 
     const { submit } = useFormSubmit(updateLostPet, {
         successMessage: "Pet Updated!",
@@ -25,8 +21,7 @@ const UpdatePetDetails = ({ pets,setChange }) => {
         onError: () => handleOpen(),
     });
 
-    const [formData, setFormData] = useState({
-
+    const { formData, handleChange, setField } = useFormFields({
         type: pets.type,
         breed: pets.breed,
         colour: pets.colour,
@@ -37,210 +32,33 @@ const UpdatePetDetails = ({ pets,setChange }) => {
         id: pets.id
     });
 
-    const handleChange = (event) => {
-
-        const newData = { ...formData }
-        newData[event.target.id] = event.target.value
- 
-        setFormData(newData)
-    }
-
-    const handleImage = (image) => {
-
-        const reader = new FileReader();
-        reader.readAsDataURL(image);
-        reader.onload = function (e) {
-            const newData = { ...formData }
-            newData.petImage = e.target.result
-
-            setFormData(newData)
-
-            
-        };
-
-        reader.onerror = function () {
-            console.log(reader.error);
-        };
-    }
-
-    // const token = readLocalStorage("token")
+    const handleImage = (image) => readImage(image, (dataUrl) => setField("petImage", dataUrl));
 
     const handleSubmit = (event) => {
         event.preventDefault();
         submit(formData);
     }
 
-
-
     return (
         <>
-            <button className="btn btn-outline" onClick={handleOpen}>Update</button>
-            <Dialog
-                size="lg"
+            <button type="button" className="btn btn-outline" onClick={handleOpen}>Update</button>
+            <FormDialog
+                title="Edit Pet Details"
                 open={open}
-                handler={handleOpen}
-                className="bg-transparent shadow-none"
+                onOpenChange={handleOpen}
+                onSubmit={handleSubmit}
             >
-                <Card className="mx-auto w-full max-w-[30rem] ">
-                    <CardBody className="flex flex-col gap-4">
-                        <Typography variant="h4" color="blue-gray">
-                            Edit Pet Details
-                        </Typography>
+                <FormField id="type" label="Type" value={formData.type} onChange={handleChange} placeholder="Enter Pet Type" />
+                <FormField id="breed" label="Breed" value={formData.breed} onChange={handleChange} placeholder="Enter Pet Breed" />
+                <FormField id="colour" label="Colour" value={formData.colour} onChange={handleChange} placeholder="Enter Pet Colour" />
+                <FormField id="gender" label="Gender" value={formData.gender} onChange={handleChange} placeholder="Enter Pet Gender" />
+                <FormField id="email" label="Email address" type="email" autoComplete="email" value={formData.email} onChange={handleChange} placeholder="Your Email Address" />
+                <FormField id="phone" label="Phone Number" type="tel" autoComplete="tel" value={formData.phone} onChange={handleChange} placeholder="Your Phone Number" />
 
-                        <form method="POST" onSubmit={handleSubmit}>
-
-
-                            <div>
-
-                                <label htmlFor="shelterName" className="text-sm font-medium leading-6 text-gray-900 flex">
-                                    Type
-                                </label>
-                                <div className="mt-1">
-                                    <input
-                                        id="type"
-                                        name="type"
-                                        type="text"
-                                        value={formData.type}
-                                        onChange={handleChange}
-                                        autoComplete="text"
-                                        required
-                                        className="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6"
-                                        placeholder='Enter Pet Type'
-                                    />
-                                </div>
-                            </div>
-
-                            
-
-                            <div>
-
-                                <label htmlFor="shelterName" className="text-sm font-medium leading-6 text-gray-900 flex">
-                                    Breed
-                                </label>
-                                <div className="mt-1">
-                                    <input
-                                        id="breed"
-                                        name="breed"
-                                        type="text"
-                                        value={formData.breed}
-                                        onChange={handleChange}
-                                        autoComplete="text"
-                                        required
-                                        className="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6"
-                                        placeholder='Enter Pet Breed'
-                                    />
-                                </div>
-                            </div>
-
-                            <div>
-
-                                <label htmlFor="shelterName" className="text-sm font-medium leading-6 text-gray-900 flex">
-                                    Colour
-                                </label>
-                                <div className="mt-1">
-                                    <input
-                                        id="colour"
-                                        name="colour"
-                                        type="text"
-                                        value={formData.colour}
-                                        onChange={handleChange}
-                                        autoComplete="text"
-                                        required
-                                        className="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6"
-                                        placeholder='Enter Pet Colour'
-                                    />
-                                </div>
-                            </div>
-
-                            <div>
-
-                                <label htmlFor="shelterName" className="text-sm font-medium leading-6 text-gray-900 flex">
-                                    Gender
-                                </label>
-                                <div className="mt-1">
-                                    <input
-                                        id="gender"
-                                        name="gender"
-                                        type="text"
-                                        value={formData.gender}
-                                        onChange={handleChange}
-                                        autoComplete="text"
-                                        required
-                                        className="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6"
-                                        placeholder='Enter Pet Gender'
-                                    />
-                                </div>
-                            </div>
-                            <div>
-                                <label htmlFor="email" className="text-sm font-medium leading-6 text-gray-900 flex">
-                                    Email address
-                                </label>
-                                <div className="mt-1">
-                                    <input
-                                        id="email"
-                                        name="email"
-                                        type="email"
-                                        value={formData.email}
-                                        onChange={handleChange}
-                                        autoComplete="email"
-                                        required
-                                        className="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6"
-                                        placeholder='Your Email Address'
-                                    />
-                                </div>
-                            </div>
-
-                            <div>
-
-                                <label htmlFor="phone" className="text-sm font-medium leading-6 text-gray-900 flex">
-                                    Phone Number
-                                </label>
-                                <div className="mt-1">
-                                    <input
-                                        id="phone"
-                                        name="phone"
-                                        value={formData.phone}
-                                        onChange={handleChange}
-                                        type="tel"
-                                        autoComplete="tel"
-                                        required
-                                        className="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6"
-                                        placeholder='Your Phone Number'
-                                    />
-                                </div>
-                            </div>
-
-
-                            <div className="">
-                                <label className="block text-sm font-medium leading-6 text-gray-900">Upload Image</label>
-                                <input type="file"
-                                    name='petImage'
-                                    required
-                                    onChange={(event) => { handleImage(event.target.files[0]) }}
-                                    className="w-full text-black text-sm bg-white border file:cursor-pointer cursor-pointer file:border-0 file:py-2.5 file:px-4 file:bg-gray-100 file:hover:bg-gray-200 file:text-black rounded" />
-                                <p className="text-xs text-gray-400 mt-2">PNG, JPG are Allowed.</p>
-                            </div>
-
-                            <div className="pt-0 flex gap-4">
-                                <button type="submit" className="btn btn-orange" variant="gradient" fullWidth>
-                                    Add
-                                </button>
-                                <button className="btn btn-orange" variant="gradient" onClick={handleOpen} fullWidth>
-                                    Close
-                                </button>
-                            </div>
-
-
-                        </form>
-
-                    </CardBody>
-
-
-                </Card>
-
-            </Dialog>
+                <ImageUploadField onImageSelected={handleImage} />
+            </FormDialog>
         </>
     );
 }
 
-export default UpdatePetDetails
+export default UpdateLostPet

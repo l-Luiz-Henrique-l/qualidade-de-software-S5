@@ -20,9 +20,7 @@ import "stream-chat-react/dist/css/index.css";
 
 
 const ShelterChat = () => {
-  // TS tweak No2
   const [chatClient, setChatClient] = useState(null);
-  const [shelter, setShelter] = useState({})
 
   const sort = { last_message_at: -1 };
 
@@ -57,30 +55,21 @@ const ShelterChat = () => {
 
     getSingleShelter(userid)
       .then(response => {
-
         saveLocalStorage("User", JSON.stringify(response.data));
-        setLoading(true)
       })
       .catch(error => {
         console.log(error);
       })
 
     getChatHistory(userid)
-      .then(response => {
-
-        // setData(response.data)       
-        return response.data
-      })
+      .then(response => response.data)
       .then(data => {
-
         initChat(data)
       })
       .catch(error => {
         console.log(error);
       })
 
-
-    // initChat();
     // Make sure to disconnect the user when the component unmounts
     return () => {
       if (chatClient) {

@@ -20,8 +20,6 @@ const PetsTable = ({ pets,setChange }) => {
 
     const [search, setSearch] = useState('');
 
-
-    const [loading, setLoading] = useState(false)
     const sid = readLocalStorage("shelterID")
     const navigate = useNavigate()
     
@@ -34,22 +32,12 @@ const PetsTable = ({ pets,setChange }) => {
     const deletePet = (id) => {
         deletePetRequest(id)
             .then(response => {
-                // setPets(response.data)
-                // setLoading(true)
-                // setChange(true)
                 navigate(0)
-
             })
             .catch(error => {
                 console.log(error);
             })
     }
-
-    // useEffect(() => {
-
-    //     getPet()
-
-    // }, [pets.length])
 
     const handlePetClick = (petId) => {
         navigate("/shelter/pet", {
@@ -115,7 +103,7 @@ const PetsTable = ({ pets,setChange }) => {
 
                     <div className="flex gap-4">
                         <UpdatePetDetails pets={param.row} sid={sid} setChange={setChange} />
-                        <button variant="text" onClick={() => { deletePet(param.row.petID) }}>
+                        <button type="button" onClick={() => { deletePet(param.row.petID) }}>
                             <TrashIcon className="h-4 w-4 text-red-600" />
                         </button>
                     </div>
@@ -141,17 +129,11 @@ const PetsTable = ({ pets,setChange }) => {
                     </div>
 
                     <div className="flex shrink-0 flex-col gap-2 sm:flex-row">
-                        {/* <Button variant="outlined" size="sm">
-                            view all
-                        </Button> */}
                         <Link to="/chat/shelter">
-                            <button className="btn btn-orange m-5">Chat</button>
+                            <button type="button" className="btn btn-orange m-5">Chat</button>
                         </Link>
 
                         <RegisterPet setChange={setChange}/>
-                        {/* <Button className="flex items-center gap-3" size="sm">
-                            <UserPlusIcon strokeWidth={2} className="h-4 w-4" /> Add member
-                        </Button> */}
                     </div>
                 </div>
                 <div className="flex flex-col items-center justify-between gap-4 md:flex-row">

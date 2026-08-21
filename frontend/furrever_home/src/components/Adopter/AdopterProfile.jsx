@@ -4,6 +4,7 @@ import { readLocalStorage } from '../../utils/helper'
 import UpdateAdopterProfile from './UpdateAdopterProfile'
 import InitialsAvatar from 'react-initials-avatar';
 import { getUser } from '../../service/api/userService';
+import AddressList from '../Profile/AddressList'
 
 const AdopterProfile = () => {
     const [user, setUser] = useState({});
@@ -37,16 +38,7 @@ const AdopterProfile = () => {
                                     <UpdateAdopterProfile user={user}/>
                                 </div>
                             </div>
-                            <hr className="my-6 border-t border-gray-300" />
-                            <div className="flex flex-col">
-                                <span className="text-gray-700 uppercase tracking-wider mb-2">Address</span>
-                                <ul>
-                                    <li className="mb-2">Address: {user.address}</li>
-                                    <li className="mb-2">City: {user.city}</li>
-                                    <li className="mb-2">Country: {user.country}</li>
-                                    <li className="mb-2">Zipcode: {user.zipcode}</li>
-                                </ul>
-                            </div>
+                            <AddressList user={user} />
                         </div>
                     </div>
                     {/* <div className="col-span-4 sm:col-span-9">

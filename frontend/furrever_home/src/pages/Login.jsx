@@ -75,7 +75,6 @@ const Login = () => {
   }
 
   return (
-    <>
       <div className="flex min-h-full flex-1 flex-col m-8 justify-center px-6 py-12 lg:px-8">
         <div className="sm:mx-auto sm:w-full sm:max-w-sm">
           <Logo />
@@ -163,16 +162,7 @@ const Login = () => {
           </p>
         </div>
       </div>
-      {/* </div> */}
-    </>
   )
-
-  /*if(user === "adopter"){
-    return(<PetAdopterLogin/>)
-  }
-  else{
-    return(<ShelterLogin/>)
-  }*/
 
 }
 
