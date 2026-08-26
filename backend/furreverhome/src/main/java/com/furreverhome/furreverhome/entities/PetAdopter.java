@@ -5,6 +5,7 @@ import lombok.Data;
 
 @Data
 @Entity
+@SuppressWarnings("java:S1068")
 @Table(name="petadopter")
 public class PetAdopter {
 
@@ -16,7 +17,7 @@ public class PetAdopter {
 
     private String lastname;
 
-    private String phone_number;
+    private String phone;
 
     private String address;
 

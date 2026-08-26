@@ -1,4 +1,4 @@
-package com.furreverhome.furreverhome.dto.Pet;
+package com.furreverhome.furreverhome.dto.pet;
 
 import com.furreverhome.furreverhome.dto.petadopter.PetResponseDto;
 import com.furreverhome.furreverhome.dto.shelter.RegisterPetRequest;

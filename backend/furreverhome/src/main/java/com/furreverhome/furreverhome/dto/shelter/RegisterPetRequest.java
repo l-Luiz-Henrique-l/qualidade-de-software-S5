@@ -1,18 +1,16 @@
 package com.furreverhome.furreverhome.dto.shelter;
 
-import com.furreverhome.furreverhome.entities.Shelter;
-import jakarta.persistence.*;
+import java.time.LocalDate;
 import lombok.Data;
 
-import java.util.Date;
-
 @Data
+@SuppressWarnings("java:S1068")
 public class RegisterPetRequest {
     private String type;
     private String breed;
     private String colour;
     private String gender;
-    private Date birthdate;
+    private LocalDate birthdate;
     private String petImage;
     private String petMedicalHistory;
     private long shelter;

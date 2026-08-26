@@ -1,14 +1,14 @@
 package com.furreverhome.furreverhome.unittests.dto;
 
-import com.furreverhome.furreverhome.dto.Pet.PetDto;
-import com.furreverhome.furreverhome.dto.Pet.PetMapper;
+import com.furreverhome.furreverhome.dto.pet.PetDto;
+import com.furreverhome.furreverhome.dto.pet.PetMapper;
 import com.furreverhome.furreverhome.dto.shelter.RegisterPetRequest;
 import com.furreverhome.furreverhome.entities.Pet;
 import com.furreverhome.furreverhome.entities.Shelter;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import java.util.Date;
+import java.time.LocalDate;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -28,7 +28,8 @@ class PetMapperTest {
         request.setBreed("Golden Retriever");
         request.setColour("Golden");
         request.setGender("Male");
-        Date birthdate = new Date();
+        
+        LocalDate birthdate = LocalDate.now();
         request.setBirthdate(birthdate);
         request.setPetImage("base64Image");
 
@@ -100,7 +101,8 @@ class PetMapperTest {
         pet.setBreed("Beagle");
         pet.setColour("Brown");
         pet.setGender("Male");
-        Date birthdate = new Date();
+        
+        LocalDate birthdate = LocalDate.now();
         pet.setBirthdate(birthdate);
         pet.setPetImage("img");
         pet.setPetMedicalHistory("Healthy");

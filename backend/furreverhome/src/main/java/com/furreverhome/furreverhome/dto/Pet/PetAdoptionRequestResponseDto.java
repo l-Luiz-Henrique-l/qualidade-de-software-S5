@@ -1,13 +1,13 @@
-package com.furreverhome.furreverhome.dto.Pet;
+package com.furreverhome.furreverhome.dto.pet;
 
 
 import com.furreverhome.furreverhome.entities.PetAdopter;
 import lombok.Data;
 
 import java.util.List;
-import java.util.Map;
 
 @Data
+@SuppressWarnings("java:S1068")
 public class PetAdoptionRequestResponseDto {
     private Long petID;
     private List<PetAdopter> petAdopters;

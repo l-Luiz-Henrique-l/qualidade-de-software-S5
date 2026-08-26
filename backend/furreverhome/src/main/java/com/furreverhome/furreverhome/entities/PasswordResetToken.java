@@ -7,13 +7,15 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.OneToOne;
-import java.util.Calendar;
-import java.util.Date;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
 @Entity
 @Data
+@SuppressWarnings("java:S1068")
 @NoArgsConstructor
 public class PasswordResetToken {
   public static final int EXPIRATION = 15;
@@ -28,7 +30,7 @@ public class PasswordResetToken {
   @JoinColumn(nullable = false, name = "user_id")
   private User user;
 
-  private Date expiryDate;
+  private LocalDateTime expiryDate;
 
   public PasswordResetToken(String token, User user) {
     this.token = token;
@@ -36,10 +38,7 @@ public class PasswordResetToken {
     this.expiryDate = calculateExpiryDate();
   }
 
-  private Date calculateExpiryDate() {
-    final Calendar cal = Calendar.getInstance();
-    cal.setTimeInMillis(new Date().getTime());
-    cal.add(Calendar.MINUTE, PasswordResetToken.EXPIRATION);
-    return new Date(cal.getTime().getTime());
+  private LocalDateTime calculateExpiryDate() {
+      return LocalDateTime.now(ZoneId.of("UTC")).plusMinutes(EXPIRATION);
   }
 }

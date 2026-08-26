@@ -4,6 +4,7 @@ import com.furreverhome.furreverhome.entities.User;
 import lombok.Data;
 
 @Data
+@SuppressWarnings("java:S1068")
 public class ShelterResponseDto {
     private Long id;
 

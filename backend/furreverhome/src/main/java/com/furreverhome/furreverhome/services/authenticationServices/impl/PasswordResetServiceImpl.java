@@ -1,12 +1,15 @@
-package com.furreverhome.furreverhome.services.authenticationServices.impl;
+package com.furreverhome.furreverhome.services.authenticationservices.impl;
 
 import com.furreverhome.furreverhome.dto.GenericResponse;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+
 import com.furreverhome.furreverhome.dto.user.PasswordDto;
 import com.furreverhome.furreverhome.entities.PasswordResetToken;
 import com.furreverhome.furreverhome.entities.User;
 import com.furreverhome.furreverhome.repository.PasswordTokenRepository;
 import com.furreverhome.furreverhome.repository.UserRepository;
-import com.furreverhome.furreverhome.services.authenticationServices.PasswordResetService;
+import com.furreverhome.furreverhome.services.authenticationservices.PasswordResetService;
 import com.furreverhome.furreverhome.services.emailservice.EmailService;
 import com.furreverhome.furreverhome.services.jwtservices.JwtService;
 import jakarta.mail.MessagingException;
@@ -16,7 +19,6 @@ import org.springframework.stereotype.Service;
 
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
-import java.util.Calendar;
 import java.util.Optional;
 
 @Service
@@ -129,8 +131,7 @@ public class PasswordResetServiceImpl implements PasswordResetService {
     }
 
     private boolean isTokenExpired(PasswordResetToken passToken) {
-        final Calendar cal = Calendar.getInstance();
-        return passToken.getExpiryDate().before(cal.getTime());
+        return passToken.getExpiryDate().isBefore(LocalDateTime.now(ZoneId.systemDefault()));
     }
 
     private boolean checkIfValidOldPassword(final User user, final String oldPassword) {

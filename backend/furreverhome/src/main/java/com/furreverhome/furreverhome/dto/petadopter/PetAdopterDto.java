@@ -4,6 +4,7 @@ import com.furreverhome.furreverhome.enums.Role;
 import lombok.Data;
 
 @Data
+@SuppressWarnings("java:S1068")
 public class PetAdopterDto {
     private Long id;
 

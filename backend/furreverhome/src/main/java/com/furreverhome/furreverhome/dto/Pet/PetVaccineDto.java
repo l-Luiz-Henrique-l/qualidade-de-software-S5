@@ -1,12 +1,12 @@
-package com.furreverhome.furreverhome.dto.Pet;
+package com.furreverhome.furreverhome.dto.pet;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.furreverhome.furreverhome.entities.Pet;
 import lombok.Data;
 
-import java.util.Date;
+import java.time.LocalDate;
 
 @Data
+@SuppressWarnings("java:S1068")
 public class PetVaccineDto {
 
     private Long petVaccineID;
@@ -16,5 +16,5 @@ public class PetVaccineDto {
     @JsonProperty("vaccineGiven")
     private boolean vaccineGiven;
 
-    private Date date;
+    private LocalDate date;
 }

@@ -1,4 +1,4 @@
-package com.furreverhome.furreverhome.services.authenticationServices.impl;
+package com.furreverhome.furreverhome.services.authenticationservices.impl;
 
 import com.furreverhome.furreverhome.dto.auth.PetAdopterSignupRequest;
 import com.furreverhome.furreverhome.dto.auth.ShelterSignupRequest;
@@ -11,7 +11,7 @@ import com.furreverhome.furreverhome.exception.EmailExistsException;
 import com.furreverhome.furreverhome.repository.PetAdopterRepository;
 import com.furreverhome.furreverhome.repository.ShelterRepository;
 import com.furreverhome.furreverhome.repository.UserRepository;
-import com.furreverhome.furreverhome.services.authenticationServices.UserRegistrationService;
+import com.furreverhome.furreverhome.services.authenticationservices.UserRegistrationService;
 import com.furreverhome.furreverhome.services.emailservice.EmailService;
 import jakarta.mail.MessagingException;
 import lombok.RequiredArgsConstructor;
@@ -53,7 +53,7 @@ public class UserRegistrationServiceImpl implements UserRegistrationService {
         } else if (signupRequest.getCheckRole() == CHECK_ROLE_SHELTER) {
             registerShelter(user, (ShelterSignupRequest) signupRequest);
         } else {
-            throw new RuntimeException("Registration details is incorrect.");
+            throw new IllegalArgumentException("Invalid role specified in signup request");
         }
 
         sendVerificationEmail(appUrl, signupRequest.getEmail());
@@ -72,7 +72,7 @@ public class UserRegistrationServiceImpl implements UserRegistrationService {
         PetAdopter petAdopter = new PetAdopter();
         petAdopter.setFirstname(request.getFirstName());
         petAdopter.setLastname(request.getLastName());
-        petAdopter.setPhone_number(request.getPhoneNumber());
+        petAdopter.setPhone(request.getPhoneNumber());
         petAdopter.setAddress(request.getAddress());
         petAdopter.setCity(request.getCity());
         petAdopter.setCountry(request.getCountry());

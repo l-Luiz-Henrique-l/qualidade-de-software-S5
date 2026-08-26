@@ -1,14 +1,15 @@
 package com.furreverhome.furreverhome.unittests.controller;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import com.furreverhome.furreverhome.controller.ShelterController;
 import com.furreverhome.furreverhome.dto.GenericResponse;
-import com.furreverhome.furreverhome.dto.Pet.PetAdoptionRequestResponseDto;
-import com.furreverhome.furreverhome.dto.Pet.PetDto;
-import com.furreverhome.furreverhome.dto.Pet.PetVaccineDto;
+import com.furreverhome.furreverhome.dto.pet.PetAdoptionRequestResponseDto;
+import com.furreverhome.furreverhome.dto.pet.PetDto;
+import com.furreverhome.furreverhome.dto.pet.PetVaccineDto;
 import com.furreverhome.furreverhome.dto.shelter.RegisterPetRequest;
 import com.furreverhome.furreverhome.services.petservice.PetService;
-import com.furreverhome.furreverhome.services.shelterService.ShelterService;
+import com.furreverhome.furreverhome.services.shelterservice.ShelterService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
@@ -20,9 +21,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
-import java.text.SimpleDateFormat;
+import java.time.LocalDate;
 import java.util.ArrayList;
-import java.util.Date;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -84,7 +84,7 @@ public class ShelterControllerTest {
         registerPetRequest.setBreed("Labrador");
         registerPetRequest.setColour("Black");
         registerPetRequest.setGender("Male");
-        registerPetRequest.setBirthdate(new Date());
+        registerPetRequest.setBirthdate(LocalDate.now());
         registerPetRequest.setPetImage("dog.jpg");
         registerPetRequest.setPetMedicalHistory("Good health");
         registerPetRequest.setShelter(123L);
@@ -103,6 +103,7 @@ public class ShelterControllerTest {
 
         verify(shelterService, times(1)).editPet(eq(petID), any(RegisterPetRequest.class));
         assertEquals(HttpStatus.OK, responseEntity.getStatusCode());
+        assertNotNull(responseEntity.getBody());
         assertEquals(updatedPetDto, responseEntity.getBody());
     }
 
@@ -131,8 +132,7 @@ public class ShelterControllerTest {
         long petId = 2L;
         PetVaccineDto petVaccineDto = new PetVaccineDto();
         petVaccineDto.setVaccineName("Rabies");
-        SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
-        petVaccineDto.setDate(sdf.parse("03/05/2021"));
+        petVaccineDto.setDate(LocalDate.of(2021, 5, 3));
         petVaccineDto.setVaccineGiven(true);
         GenericResponse expectedResponse = new GenericResponse("Vaccination added.");
         when(petService.addVaccinationDetails(any(PetVaccineDto.class), any(Long.class))).thenReturn(expectedResponse);
@@ -236,7 +236,9 @@ public class ShelterControllerTest {
      */
     private String toJsonString(final Object obj) {
         try {
-            return new ObjectMapper().writeValueAsString(obj);
+            ObjectMapper objectMapper = new ObjectMapper();
+            objectMapper.registerModule(new JavaTimeModule());
+            return objectMapper.writeValueAsString(obj);
         } catch (Exception e) {
             throw new RuntimeException(e);
         }

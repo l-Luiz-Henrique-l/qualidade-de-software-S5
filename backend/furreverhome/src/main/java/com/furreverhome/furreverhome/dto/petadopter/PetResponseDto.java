@@ -1,11 +1,8 @@
 package com.furreverhome.furreverhome.dto.petadopter;
 
-import com.furreverhome.furreverhome.entities.Shelter;
 import lombok.Data;
-
-import java.time.LocalDateTime;
-
 @Data
+@SuppressWarnings("java:S1068")
 public class PetResponseDto {
     private Long petId;
 

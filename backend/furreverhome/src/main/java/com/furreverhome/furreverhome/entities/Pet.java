@@ -3,21 +3,24 @@ package com.furreverhome.furreverhome.entities;
 import jakarta.persistence.*;
 import lombok.Data;
 
-import java.util.Date;
+import java.time.LocalDate; // Usando a API java.time
 
 @Data
 @Entity
+@SuppressWarnings("java:S1068")
 @Table(name = "pet")
 public class Pet {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long petID;
+    
     private String type;
     private String breed;
     private String colour;
     private String gender;
-    private Date birthdate;
+    
+    private LocalDate birthdate; // Atualizado para LocalDate
 
     private Integer age;
 

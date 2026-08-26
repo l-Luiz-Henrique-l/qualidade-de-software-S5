@@ -1,13 +1,13 @@
 package com.furreverhome.furreverhome.entities;
 
-
 import jakarta.persistence.*;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.util.Date;
+import java.time.LocalDate;
 
 @Entity
+@SuppressWarnings("java:S1068")
 @Data
 @NoArgsConstructor
 public class PetVaccination {
@@ -24,6 +24,5 @@ public class PetVaccination {
 
     private boolean vaccineGiven;
 
-    private Date date;
-
+    private LocalDate date;
 }

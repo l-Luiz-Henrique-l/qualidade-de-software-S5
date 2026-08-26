@@ -7,6 +7,7 @@ import java.time.LocalDate;
 
 @Entity(name = "pet_vaccination_info")
 @Data
+@SuppressWarnings("java:S1068")
 public class PetVaccinationInfo {
     @Id
     private Long petID;

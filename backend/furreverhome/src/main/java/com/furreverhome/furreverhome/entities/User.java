@@ -11,6 +11,7 @@ import java.util.Collection;
 import java.util.List;
 
 @Data
+@SuppressWarnings("java:S1068")
 @Entity
 @Table(name="user")
 public class User implements UserDetails {

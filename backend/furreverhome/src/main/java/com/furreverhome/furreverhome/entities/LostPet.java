@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import lombok.Data;
 
 @Data
+@SuppressWarnings("java:S1068")
 @Entity
 @Table(name = "lostpet")
 public class LostPet {

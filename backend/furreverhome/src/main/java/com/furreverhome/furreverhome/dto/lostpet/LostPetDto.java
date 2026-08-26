@@ -1,9 +1,9 @@
 package com.furreverhome.furreverhome.dto.lostpet;
 
-import com.furreverhome.furreverhome.entities.User;
 import lombok.Data;
 
 @Data
+@SuppressWarnings("java:S1068")
 public class LostPetDto {
     private Long id;
     private String type;

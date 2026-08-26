@@ -1,12 +1,15 @@
 package com.furreverhome.furreverhome.dto.auth;
 
 import com.fasterxml.jackson.annotation.JsonTypeName;
-import com.furreverhome.furreverhome.dto.auth.SignupRequest;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 
 @Data
+@EqualsAndHashCode(callSuper = true)
 @JsonTypeName("shelter")
+@SuppressWarnings("java:S1068")
 public class ShelterSignupRequest extends SignupRequest {
+
     private String name;
 
     private Long capacity;
@@ -17,8 +20,6 @@ public class ShelterSignupRequest extends SignupRequest {
 
     private String license;
 
-//    private LocalDateTime createdAt;
-
     private String message;
 
     private String address;
@@ -28,5 +29,4 @@ public class ShelterSignupRequest extends SignupRequest {
     private String country;
 
     private String zipcode;
-
 }

@@ -2,12 +2,10 @@ package com.furreverhome.furreverhome.entities;
 
 import jakarta.persistence.*;
 import lombok.Data;
-import org.hibernate.annotations.CreationTimestamp;
-
-import java.time.LocalDateTime;
 
 @Data
 @Entity
+@SuppressWarnings("java:S1068")
 @Table(name="shelter")
 public class Shelter {
 
