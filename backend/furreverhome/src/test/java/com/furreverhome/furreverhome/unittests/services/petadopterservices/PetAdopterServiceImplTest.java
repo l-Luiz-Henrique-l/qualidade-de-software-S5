@@ -1,7 +1,7 @@
 package com.furreverhome.furreverhome.unittests.services.petadopterservices;
 
 import com.furreverhome.furreverhome.dto.petadopter.PetAdopterDto;
-import com.furreverhome.furreverhome.dto.Pet.PetMapper;
+import com.furreverhome.furreverhome.dto.pet.PetMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

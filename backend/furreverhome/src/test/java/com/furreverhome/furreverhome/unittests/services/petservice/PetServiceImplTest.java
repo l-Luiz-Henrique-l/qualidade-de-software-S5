@@ -1,7 +1,7 @@
 package com.furreverhome.furreverhome.unittests.services.petservice;
 
-import com.furreverhome.furreverhome.dto.Pet.PetDto;
-import com.furreverhome.furreverhome.dto.Pet.PetMapper;
+import com.furreverhome.furreverhome.dto.pet.PetDto;
+import com.furreverhome.furreverhome.dto.pet.PetMapper;
 import com.furreverhome.furreverhome.entities.Pet;
 import com.furreverhome.furreverhome.entities.PetVaccination;
 import com.furreverhome.furreverhome.repository.PetRepository;

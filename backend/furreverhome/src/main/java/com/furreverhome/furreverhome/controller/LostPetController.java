@@ -65,7 +65,7 @@ public class LostPetController {
      * @return ResponseEntity containing the result of the update operation.
      */
     @PostMapping("/lostpet/update")
-    public ResponseEntity<?> updateLostPetDetails(@RequestBody LostPetDto lostPetDto) {
+    public ResponseEntity<Object> updateLostPetDetails(@RequestBody LostPetDto lostPetDto) {
         return ResponseEntity.ok(lostPetService.updateLostPetDetails(lostPetDto));
     }
 

@@ -1,6 +1,5 @@
 package com.furreverhome.furreverhome.dto.lostpet;
 
-import com.furreverhome.furreverhome.dto.petadopter.PetResponseDto;
 import lombok.Data;
 
 import java.util.List;

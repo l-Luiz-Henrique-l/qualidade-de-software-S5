@@ -1,6 +1,7 @@
 package com.furreverhome.furreverhome.controller;
 
 import com.furreverhome.furreverhome.dto.auth.SignupRequest;
+import com.furreverhome.furreverhome.services.authenticationservices.AuthenticationService;
 import com.furreverhome.furreverhome.services.jwtservices.JwtService;
 import jakarta.mail.MessagingException;
 import lombok.RequiredArgsConstructor;
@@ -13,7 +14,7 @@ import com.furreverhome.furreverhome.dto.auth.RefreshTokenRequest;
 import com.furreverhome.furreverhome.dto.auth.SigninRequest;
 import com.furreverhome.furreverhome.dto.user.PasswordDto;
 import com.furreverhome.furreverhome.dto.user.ResetEmailRequest;
-import com.furreverhome.furreverhome.services.authenticationServices.AuthenticationService;
+
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 
@@ -42,7 +43,7 @@ public class AuthenticationController {
      * @throws MessagingException if an error occurs during email sending.
      */
     @PostMapping("/signup")
-    public ResponseEntity<?> signup(HttpServletRequest request, @RequestBody SignupRequest signupRequest) throws MessagingException {
+    public ResponseEntity<Object> signup(HttpServletRequest request, @RequestBody SignupRequest signupRequest) throws MessagingException {
         return ResponseEntity.ok(authenticationService.signup(getAppUrl(request), signupRequest));
     }
 

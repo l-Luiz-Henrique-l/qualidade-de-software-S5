@@ -1,12 +1,10 @@
-package com.furreverhome.furreverhome.unittests.services.authenticationServices;
+package com.furreverhome.furreverhome.unittests.services.authenticationservices;
 
 import com.furreverhome.furreverhome.dto.auth.JwtAuthenticationResponse;
 import com.furreverhome.furreverhome.dto.auth.SigninRequest;
 import com.furreverhome.furreverhome.repository.PetAdopterRepository;
 import com.furreverhome.furreverhome.repository.ShelterRepository;
-import com.furreverhome.furreverhome.services.authenticationServices.AuthenticationServiceImpl;
-import com.furreverhome.furreverhome.services.authenticationServices.PasswordResetService;
-import com.furreverhome.furreverhome.services.authenticationServices.UserRegistrationService;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -21,6 +19,9 @@ import org.springframework.security.core.Authentication;
 import com.furreverhome.furreverhome.entities.User;
 import com.furreverhome.furreverhome.entities.PetAdopter;
 import com.furreverhome.furreverhome.repository.UserRepository;
+import com.furreverhome.furreverhome.services.authenticationservices.AuthenticationServiceImpl;
+import com.furreverhome.furreverhome.services.authenticationservices.PasswordResetService;
+import com.furreverhome.furreverhome.services.authenticationservices.UserRegistrationService;
 import com.furreverhome.furreverhome.services.jwtservices.JwtService;
 
 import java.util.Optional;

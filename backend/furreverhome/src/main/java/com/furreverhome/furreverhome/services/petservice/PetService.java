@@ -1,8 +1,8 @@
 package com.furreverhome.furreverhome.services.petservice;
 
 import com.furreverhome.furreverhome.dto.GenericResponse;
-import com.furreverhome.furreverhome.dto.Pet.PetDto;
-import com.furreverhome.furreverhome.dto.Pet.PetVaccineDto;
+import com.furreverhome.furreverhome.dto.pet.PetDto;
+import com.furreverhome.furreverhome.dto.pet.PetVaccineDto;
 
 public interface PetService {
 

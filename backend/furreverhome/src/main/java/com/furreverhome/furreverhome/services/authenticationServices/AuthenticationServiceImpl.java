@@ -1,4 +1,4 @@
-package com.furreverhome.furreverhome.services.authenticationServices;
+package com.furreverhome.furreverhome.services.authenticationservices;
 
 
 import com.furreverhome.furreverhome.dto.GenericResponse;
@@ -130,7 +130,7 @@ public class AuthenticationServiceImpl implements AuthenticationService {
             if(shelter.isAccepted()) {
                 return true;
             } else {
-                throw new RuntimeException("Admin approval pending..");
+                throw new IllegalArgumentException("Shelter is not accepted yet");
             }
         }
         return false;

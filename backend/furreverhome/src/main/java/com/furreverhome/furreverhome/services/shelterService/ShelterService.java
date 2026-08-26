@@ -1,8 +1,8 @@
-package com.furreverhome.furreverhome.services.shelterService;
+package com.furreverhome.furreverhome.services.shelterservice;
 
 import com.furreverhome.furreverhome.dto.GenericResponse;
-import com.furreverhome.furreverhome.dto.Pet.PetAdoptionRequestResponseDto;
-import com.furreverhome.furreverhome.dto.Pet.PetDto;
+import com.furreverhome.furreverhome.dto.pet.PetAdoptionRequestResponseDto;
+import com.furreverhome.furreverhome.dto.pet.PetDto;
 import com.furreverhome.furreverhome.dto.petadopter.ShelterResponseDto;
 import com.furreverhome.furreverhome.dto.shelter.RegisterPetRequest;
 

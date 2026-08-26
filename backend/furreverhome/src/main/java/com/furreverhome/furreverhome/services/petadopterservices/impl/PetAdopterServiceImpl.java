@@ -1,8 +1,8 @@
 package com.furreverhome.furreverhome.services.petadopterservices.impl;
 
 import com.furreverhome.furreverhome.dto.GenericResponse;
-import com.furreverhome.furreverhome.dto.Pet.PetAdoptionRequestDto;
-import com.furreverhome.furreverhome.dto.Pet.PetMapper;
+import com.furreverhome.furreverhome.dto.pet.PetAdoptionRequestDto;
+import com.furreverhome.furreverhome.dto.pet.PetMapper;
 import com.furreverhome.furreverhome.dto.petadopter.PetAdopterDto;
 import com.furreverhome.furreverhome.dto.petadopter.*;
 import com.furreverhome.furreverhome.entities.*;

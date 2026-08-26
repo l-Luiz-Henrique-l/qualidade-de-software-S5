@@ -1,9 +1,10 @@
-package com.furreverhome.furreverhome.unittests.services.authenticationServices;
+package com.furreverhome.furreverhome.unittests.services.authenticationservices;
 
 import com.furreverhome.furreverhome.entities.User;
 import com.furreverhome.furreverhome.enums.Role;
 import com.furreverhome.furreverhome.repository.UserRepository;
-import com.furreverhome.furreverhome.services.authenticationServices.AdminBootstrapService;
+import com.furreverhome.furreverhome.services.authenticationservices.AdminBootstrapService;
+
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;

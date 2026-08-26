@@ -1,13 +1,13 @@
 package com.furreverhome.furreverhome.controller;
 
 import com.furreverhome.furreverhome.dto.GenericResponse;
-import com.furreverhome.furreverhome.dto.Pet.PetAdoptionRequestResponseDto;
-import com.furreverhome.furreverhome.dto.Pet.PetDto;
-import com.furreverhome.furreverhome.dto.Pet.PetVaccineDto;
+import com.furreverhome.furreverhome.dto.pet.PetAdoptionRequestResponseDto;
+import com.furreverhome.furreverhome.dto.pet.PetDto;
+import com.furreverhome.furreverhome.dto.pet.PetVaccineDto;
 import com.furreverhome.furreverhome.dto.petadopter.ShelterResponseDto;
 import com.furreverhome.furreverhome.dto.shelter.RegisterPetRequest;
 import com.furreverhome.furreverhome.services.petservice.PetService;
-import com.furreverhome.furreverhome.services.shelterService.ShelterService;
+import com.furreverhome.furreverhome.services.shelterservice.ShelterService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -75,7 +75,7 @@ public class ShelterController {
      * @return ResponseEntity indicating success or failure.
      */
     @GetMapping("/shelter/{petId}/{status}")
-    public ResponseEntity<?> changeAdoptedStatus(@PathVariable Long petId, @PathVariable String status) {
+    public ResponseEntity<Object> changeAdoptedStatus(@PathVariable Long petId, @PathVariable String status) {
         boolean success = shelterService.changeAdoptedStatus(petId, status);
         if(success) return ResponseEntity.ok().build();
         return ResponseEntity.notFound().build();

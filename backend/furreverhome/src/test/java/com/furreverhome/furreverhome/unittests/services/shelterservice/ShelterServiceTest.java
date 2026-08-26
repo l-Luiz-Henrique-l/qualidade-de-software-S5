@@ -1,8 +1,8 @@
 package com.furreverhome.furreverhome.unittests.services.shelterservice;
 
 import com.furreverhome.furreverhome.dto.GenericResponse;
-import com.furreverhome.furreverhome.dto.Pet.PetAdoptionRequestResponseDto;
-import com.furreverhome.furreverhome.dto.Pet.PetDto;
+import com.furreverhome.furreverhome.dto.pet.PetAdoptionRequestResponseDto;
+import com.furreverhome.furreverhome.dto.pet.PetDto;
 import com.furreverhome.furreverhome.dto.shelter.RegisterPetRequest;
 import com.furreverhome.furreverhome.entities.Pet;
 import com.furreverhome.furreverhome.entities.PetAdopter;
@@ -10,16 +10,14 @@ import com.furreverhome.furreverhome.entities.Shelter;
 import com.furreverhome.furreverhome.repository.AdopterPetRequestsRepository;
 import com.furreverhome.furreverhome.repository.PetRepository;
 import com.furreverhome.furreverhome.repository.ShelterRepository;
-import com.furreverhome.furreverhome.services.petservice.PetServiceImpl;
-import com.furreverhome.furreverhome.services.shelterService.ShelterServiceImpl;
+import com.furreverhome.furreverhome.services.shelterservice.ShelterServiceImpl;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import java.text.ParseException;
-import java.text.SimpleDateFormat;
+import java.time.LocalDate;
 import java.util.Collections;
 import java.util.Optional;
 
@@ -85,19 +83,16 @@ public class ShelterServiceTest {
     /**
      * Test case for successfully editing a pet.
      * Verifies that the pet details are updated correctly.
-     *
-     * @throws ParseException if there is an error in parsing the birthdate
      */
     @Test
-    void editPetSuccess() throws ParseException {
+    void editPetSuccess() {
         Long petID = 2L;
         RegisterPetRequest updatePetRequest = new RegisterPetRequest();
         updatePetRequest.setType("Dog");
         updatePetRequest.setBreed("Labrador");
         updatePetRequest.setColour("Golden");
         updatePetRequest.setGender("Male");
-        SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
-        updatePetRequest.setBirthdate(sdf.parse("11/06/2001"));
+        updatePetRequest.setBirthdate(LocalDate.of(2001, 6, 11));
         updatePetRequest.setPetImage("dog.jpg");
         Pet pet = new Pet();
         pet.setPetID(petID);
@@ -176,7 +171,6 @@ public class ShelterServiceTest {
         PetAdoptionRequestResponseDto result = shelterService.getPetAdoptionRequests(petId);
         assertNotNull(result);
         assertEquals(petId, result.getPetID());
-//        assertEquals(Collections.singletonList(petAdopter.getId()), result.getPetAdopters());
     }
 
     /**
@@ -232,8 +226,7 @@ public class ShelterServiceTest {
         updatePetRequest.setBreed("Labrador");
         updatePetRequest.setColour("Golden");
         updatePetRequest.setGender("Male");
-        SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
-        updatePetRequest.setBirthdate(sdf.parse("11/06/2001"));
+        updatePetRequest.setBirthdate(LocalDate.of(2001, 6, 11));
         updatePetRequest.setPetImage("dog.jpg");
 
         PetDto expectedDto = new PetDto();
@@ -241,12 +234,11 @@ public class ShelterServiceTest {
         expectedDto.setBreed("Labrador");
         expectedDto.setColour("Golden");
         expectedDto.setGender("Male");
-        expectedDto.setBirthdate(sdf.parse("11/06/2001"));
+        expectedDto.setBirthdate(LocalDate.of(2001, 6, 11));
         expectedDto.setPetImage("dog.jpg");
         expectedDto.setPetMedicalHistory(null);
         expectedDto.setShelter(null);
         expectedDto.setAdopted(false);
-
 
         when(shelterRepository.findById(updatePetRequest.getShelter())).thenReturn(Optional.empty());
 
@@ -257,8 +249,5 @@ public class ShelterServiceTest {
 
         verify(shelterRepository).findById(updatePetRequest.getShelter());
         verify(petRepository).save(any(Pet.class));
-
     }
-
-
 }

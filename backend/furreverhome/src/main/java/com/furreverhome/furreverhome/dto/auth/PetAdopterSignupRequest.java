@@ -3,9 +3,12 @@ package com.furreverhome.furreverhome.dto.auth;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonTypeName;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 
 @Data
+@EqualsAndHashCode(callSuper = true)
 @JsonTypeName("petadopter")
+@SuppressWarnings("java:S1068")
 public class PetAdopterSignupRequest extends SignupRequest {
 
     private String firstName;

@@ -3,8 +3,8 @@ package com.furreverhome.furreverhome.unittests.controller;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.furreverhome.furreverhome.controller.PetAdopterController;
 import com.furreverhome.furreverhome.dto.GenericResponse;
-import com.furreverhome.furreverhome.dto.Pet.PetAdoptionRequestDto;
-import com.furreverhome.furreverhome.dto.Pet.PetDto;
+import com.furreverhome.furreverhome.dto.pet.PetAdoptionRequestDto;
+import com.furreverhome.furreverhome.dto.pet.PetDto;
 import com.furreverhome.furreverhome.dto.petadopter.PetAdopterDto;
 import com.furreverhome.furreverhome.dto.petadopter.*;
 import com.furreverhome.furreverhome.services.petadopterservices.PetAdopterService;
@@ -22,7 +22,6 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import java.util.ArrayList;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.BDDMockito.given;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;

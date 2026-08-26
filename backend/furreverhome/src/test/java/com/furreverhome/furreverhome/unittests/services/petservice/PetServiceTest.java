@@ -1,11 +1,10 @@
 package com.furreverhome.furreverhome.unittests.services.petservice;
 
 import com.furreverhome.furreverhome.dto.GenericResponse;
-import com.furreverhome.furreverhome.dto.Pet.PetDto;
-import com.furreverhome.furreverhome.dto.Pet.PetVaccineDto;
+import com.furreverhome.furreverhome.dto.pet.PetDto;
+import com.furreverhome.furreverhome.dto.pet.PetVaccineDto;
 import com.furreverhome.furreverhome.entities.Pet;
 import com.furreverhome.furreverhome.entities.PetVaccination;
-import com.furreverhome.furreverhome.entities.PetVaccinationInfo;
 import com.furreverhome.furreverhome.repository.PetRepository;
 import com.furreverhome.furreverhome.repository.PetVaccinationInfoRepository;
 import com.furreverhome.furreverhome.repository.PetVaccinationRepository;
@@ -16,16 +15,14 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import java.text.ParseException;
-import java.text.SimpleDateFormat;
-import java.util.Date;
+import java.time.LocalDate;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
-public class PetServiceTest {
+class PetServiceTest {
 
     @Mock
     private PetRepository petRepository;
@@ -35,6 +32,7 @@ public class PetServiceTest {
 
     @Mock
     private PetVaccinationRepository petVaccinationRepository;
+    
     @Mock
     private PetVaccinationInfoRepository petVaccinationInfoRepository;
 
@@ -48,7 +46,9 @@ public class PetServiceTest {
         Pet pet = new Pet();
         pet.setPetID(petId);
         when(petRepository.findById(petId)).thenReturn(Optional.of(pet));
+        
         PetDto petDto = petService.getPetInfo(petId);
+        
         assertNotNull(petDto);
         assertEquals(petId, petDto.getPetID());
     }
@@ -61,6 +61,7 @@ public class PetServiceTest {
     void getPetInfoNotFound() {
         Long petId = 2L;
         when(petRepository.findById(petId)).thenReturn(Optional.empty());
+        
         assertThrows(RuntimeException.class, () -> petService.getPetInfo(petId));
     }
 
@@ -69,14 +70,15 @@ public class PetServiceTest {
      * Verifies that a RuntimeException is thrown when attempting to add vaccination details for a non-existent pet.
      */
     @Test
-    void addVaccinationDetailsPetNotFound() throws ParseException {
+    void addVaccinationDetailsPetNotFound() {
         Long petID = 2L;
         PetVaccineDto petVaccineDto = new PetVaccineDto();
         petVaccineDto.setVaccineName("Rabies");
-        SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
-        petVaccineDto.setDate(sdf.parse("03/05/2021"));
+        petVaccineDto.setDate(LocalDate.of(2021, 5, 3)); // Usando LocalDate
         petVaccineDto.setVaccineGiven(true);
+        
         when(petRepository.findById(petID)).thenReturn(Optional.empty());
+        
         assertThrows(RuntimeException.class, () -> petService.addVaccinationDetails(petVaccineDto, petID));
     }
 
@@ -85,23 +87,24 @@ public class PetServiceTest {
      * Verifies that no new vaccination is added when the vaccination already exists for the pet.
      */
     @Test
-    void addVaccinationDetailsVaccinationExists() throws ParseException {
+    void addVaccinationDetailsVaccinationExists() {
         Long petID = 2L;
         Pet pet = new Pet();
         pet.setPetID(petID);
+        
         PetVaccineDto petVaccineDto = new PetVaccineDto();
         petVaccineDto.setVaccineName("Rabies");
-        SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
-        petVaccineDto.setDate(sdf.parse("03/05/2021"));
+        petVaccineDto.setDate(LocalDate.of(2021, 5, 3)); // Usando LocalDate
         petVaccineDto.setVaccineGiven(true);
+        
         when(petRepository.findById(petID)).thenReturn(Optional.of(pet));
         when(petVaccinationRepository.existsByPetAndVaccineName(pet, "Rabies")).thenReturn(true);
+        
         GenericResponse response = petService.addVaccinationDetails(petVaccineDto, petID);
+        
         verify(petRepository, times(1)).findById(petID);
         verify(petVaccinationRepository, times(1)).existsByPetAndVaccineName(pet, "Rabies");
         verify(petVaccinationRepository, never()).save(any(PetVaccination.class));
         assertEquals("already present", response.getMessage());
     }
-
-
 }

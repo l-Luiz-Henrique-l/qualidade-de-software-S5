@@ -4,8 +4,6 @@ import com.furreverhome.furreverhome.entities.PetAdopter;
 import com.furreverhome.furreverhome.entities.Shelter;
 import org.springframework.stereotype.Component;
 
-import java.util.Locale;
-
 @Component
 public class UserProfileMapper {
     public Shelter toShelterEntity(UpdateShelterProfileRequestDto dto, Shelter shelter) {
@@ -39,7 +37,7 @@ public class UserProfileMapper {
     public PetAdopter toPetAdopterEntity(UpdateUserProfileRequestDto dto, PetAdopter petAdopter) {
         petAdopter.setFirstname(dto.firstName());
         petAdopter.setLastname(dto.lastName());
-        petAdopter.setPhone_number(dto.phoneNumber());
+        petAdopter.setPhone(dto.phoneNumber());
         petAdopter.setAddress(dto.address());
         petAdopter.setCity(dto.city());
         petAdopter.setCountry(dto.country());
@@ -52,7 +50,7 @@ public class UserProfileMapper {
                 petAdopter.getUser().getId(),
                 petAdopter.getFirstname(),
                 petAdopter.getLastname(),
-                petAdopter.getPhone_number(),
+                petAdopter.getPhone(),
                 petAdopter.getAddress(),
                 petAdopter.getCity(),
                 petAdopter.getCountry(),

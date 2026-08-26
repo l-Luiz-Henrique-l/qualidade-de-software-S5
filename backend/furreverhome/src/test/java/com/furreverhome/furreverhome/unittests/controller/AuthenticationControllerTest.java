@@ -5,7 +5,7 @@ import com.furreverhome.furreverhome.controller.AuthenticationController;
 import com.furreverhome.furreverhome.dto.auth.JwtAuthenticationResponse;
 import com.furreverhome.furreverhome.dto.auth.RefreshTokenRequest;
 import com.furreverhome.furreverhome.dto.auth.SigninRequest;
-import com.furreverhome.furreverhome.services.authenticationServices.AuthenticationService;
+import com.furreverhome.furreverhome.services.authenticationservices.AuthenticationService;
 import com.furreverhome.furreverhome.services.jwtservices.JwtService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

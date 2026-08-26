@@ -1,4 +1,4 @@
-package com.furreverhome.furreverhome.unittests.services.authenticationServices;
+package com.furreverhome.furreverhome.unittests.services.authenticationservices;
 
 import com.furreverhome.furreverhome.dto.GenericResponse;
 import com.furreverhome.furreverhome.dto.user.PasswordDto;
@@ -6,7 +6,7 @@ import com.furreverhome.furreverhome.entities.PasswordResetToken;
 import com.furreverhome.furreverhome.entities.User;
 import com.furreverhome.furreverhome.repository.PasswordTokenRepository;
 import com.furreverhome.furreverhome.repository.UserRepository;
-import com.furreverhome.furreverhome.services.authenticationServices.impl.PasswordResetServiceImpl;
+import com.furreverhome.furreverhome.services.authenticationservices.impl.PasswordResetServiceImpl;
 import com.furreverhome.furreverhome.services.emailservice.EmailService;
 import com.furreverhome.furreverhome.services.jwtservices.JwtService;
 import jakarta.mail.MessagingException;

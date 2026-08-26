@@ -1,13 +1,13 @@
 package com.furreverhome.furreverhome.controller;
 
-import com.furreverhome.furreverhome.dto.Pet.PetAdoptionRequestDto;
-import com.furreverhome.furreverhome.dto.Pet.PetDto;
+import com.furreverhome.furreverhome.dto.pet.PetAdoptionRequestDto;
+import com.furreverhome.furreverhome.dto.pet.PetDto;
 import com.furreverhome.furreverhome.dto.petadopter.PetAdopterDto;
 import com.furreverhome.furreverhome.dto.petadopter.SearchPetDto;
 import com.furreverhome.furreverhome.dto.petadopter.SearchShelterDto;
 import com.furreverhome.furreverhome.dto.petadopter.ShelterResponseDto;
 import com.furreverhome.furreverhome.services.petadopterservices.PetAdopterService;
-import com.furreverhome.furreverhome.services.shelterService.ShelterService;
+import com.furreverhome.furreverhome.services.shelterservice.ShelterService;
 import com.furreverhome.furreverhome.services.petservice.PetService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -60,7 +60,7 @@ public class PetAdopterController {
      * @return ResponseEntity containing the search results.
      */
     @PostMapping("/searchshelter")
-    public ResponseEntity<?> searchShelter(@RequestBody SearchShelterDto searchShelterDto) {
+    public ResponseEntity<Object> searchShelter(@RequestBody SearchShelterDto searchShelterDto) {
         return ResponseEntity.ok(petAdopterService.searchShelter(searchShelterDto));
     }
 
@@ -70,7 +70,7 @@ public class PetAdopterController {
      * @return ResponseEntity containing the search results.
      */
     @PostMapping("/searchpet")
-    public ResponseEntity<?> searchPet(@RequestBody SearchPetDto searchPetDto) {
+    public ResponseEntity<Object> searchPet(@RequestBody SearchPetDto searchPetDto) {
         return ResponseEntity.ok(petAdopterService.searchPet(searchPetDto));
     }
 
@@ -80,7 +80,7 @@ public class PetAdopterController {
      * @return ResponseEntity containing the result of the adoption request.
      */
     @PostMapping("/pet/adopt")
-    public ResponseEntity<?> adoptPetRequest(@RequestBody PetAdoptionRequestDto petAdoptionRequestDto){
+    public ResponseEntity<Object> adoptPetRequest(@RequestBody PetAdoptionRequestDto petAdoptionRequestDto){
         return ResponseEntity.ok(petAdopterService.adoptPetRequest(petAdoptionRequestDto));
     }
 
@@ -101,7 +101,7 @@ public class PetAdopterController {
      * @return ResponseEntity indicating the existence of the request.
      */
     @GetMapping("/pet/adopt/requestexists")
-    public ResponseEntity<?> requestExists( @RequestParam("petID") Long petID, @RequestParam("petAdopterID") Long petAdopterID){
+    public ResponseEntity<Object> requestExists( @RequestParam("petID") Long petID, @RequestParam("petAdopterID") Long petAdopterID){
         boolean success = petAdopterService.requestExists(petID,petAdopterID);
         if(success) return ResponseEntity.ok().build();
         return ResponseEntity.notFound().build();

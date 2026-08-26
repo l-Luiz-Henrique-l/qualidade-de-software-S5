@@ -1,4 +1,4 @@
-package com.furreverhome.furreverhome.unittests.services.authenticationServices;
+package com.furreverhome.furreverhome.unittests.services.authenticationservices;
 
 import com.furreverhome.furreverhome.dto.auth.PetAdopterSignupRequest;
 import com.furreverhome.furreverhome.dto.auth.ShelterSignupRequest;
@@ -8,7 +8,7 @@ import com.furreverhome.furreverhome.entities.User;
 import com.furreverhome.furreverhome.repository.PetAdopterRepository;
 import com.furreverhome.furreverhome.repository.ShelterRepository;
 import com.furreverhome.furreverhome.repository.UserRepository;
-import com.furreverhome.furreverhome.services.authenticationServices.impl.UserRegistrationServiceImpl;
+import com.furreverhome.furreverhome.services.authenticationservices.impl.UserRegistrationServiceImpl;
 import com.furreverhome.furreverhome.services.emailservice.EmailService;
 import jakarta.mail.MessagingException;
 import org.junit.jupiter.api.Test;

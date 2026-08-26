@@ -1,4 +1,4 @@
-package com.furreverhome.furreverhome.services.authenticationServices;
+package com.furreverhome.furreverhome.services.authenticationservices;
 
 import com.furreverhome.furreverhome.dto.auth.JwtAuthenticationResponse;
 import com.furreverhome.furreverhome.dto.auth.SigninRequest;

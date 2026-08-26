@@ -36,7 +36,7 @@ public class AdminController {
      * @return ResponseEntity indicating the success or failure of the operation.
      */
     @GetMapping("/shelter/{email}/{status}")
-    public ResponseEntity<?> changeVerifiedStatus(@PathVariable String email, @PathVariable String status) {
+    public ResponseEntity<Object> changeVerifiedStatus(@PathVariable String email, @PathVariable String status) {
         boolean success = adminService.changeVerifiedStatus(email, status);
         if(success) return ResponseEntity.ok().build();
         return ResponseEntity.notFound().build();

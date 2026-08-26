@@ -80,7 +80,7 @@ public class NotificationServiceImplTest {
      * It verifies that the service handles email sending errors gracefully.
      */
     @Test
-    public void testSendVaccinationReminders_handlesEmailSendingErrors() throws Exception {
+    public void testsendavccinationreminders_handlesemailsendingerrors() throws Exception {
         // Arrange
         LocalDate nextVaccinationDate = LocalDate.now().plusDays(7);
         List<PetVaccinationInfo> dueVaccinations = new ArrayList<>();
