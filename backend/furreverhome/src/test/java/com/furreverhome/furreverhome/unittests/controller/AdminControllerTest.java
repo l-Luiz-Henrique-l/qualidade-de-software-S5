@@ -4,11 +4,11 @@ import com.furreverhome.furreverhome.controller.AdminController;
 import com.furreverhome.furreverhome.dto.petadopter.ShelterResponseDto;
 import com.furreverhome.furreverhome.services.adminservices.AdminService;
 import com.furreverhome.furreverhome.services.petadopterservices.PetAdopterService;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.mockito.MockitoAnnotations;
+import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
@@ -18,7 +18,8 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.*;
 
-public class AdminControllerTest {
+@ExtendWith(MockitoExtension.class)
+class AdminControllerTest {
 
     @Mock
     private AdminService adminService;
@@ -30,18 +31,10 @@ public class AdminControllerTest {
     private AdminController adminController;
 
     /**
-     * Sets up mock objects before each test method.
-     */
-    @BeforeEach
-    public void setUp() {
-        MockitoAnnotations.initMocks(this);
-    }
-
-    /**
      * Tests the getAllShelters method in AdminController.
      */
     @Test
-    public void testGetAllShelters() {
+    void testGetAllShelters() {
         ShelterResponseDto shelterResponseDto = new ShelterResponseDto();
         List<ShelterResponseDto> shelterResponseDtoList = Collections.singletonList(shelterResponseDto);
         when(petAdopterService.getAllShelter()).thenReturn(shelterResponseDtoList);
@@ -56,8 +49,7 @@ public class AdminControllerTest {
      * Tests the changeVerifiedStatus method in AdminController when the status change is successful.
      */
     @Test
-    public void testChangeVerifiedStatus_Success() {
-
+    void testChangeVerifiedStatusSuccess() {
         String email = "example@example.com";
         String status = "verified";
         when(adminService.changeVerifiedStatus(email, status)).thenReturn(true);
@@ -72,8 +64,7 @@ public class AdminControllerTest {
      * Tests the changeVerifiedStatus method in AdminController when the status change fails.
      */
     @Test
-    public void testChangeVerifiedStatus_Failure() {
-
+    void testChangeVerifiedStatusFailure() {
         String email = "example@example.com";
         String status = "verified";
         when(adminService.changeVerifiedStatus(email, status)).thenReturn(false);
