@@ -12,14 +12,16 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @ExtendWith(MockitoExtension.class)
-public class ChatControllerTest {
+class ChatControllerTest {
+
+    private static final String JSON_PATH_API_KEY = "$.apiKey";
+
     private MockMvc mockMvc;
 
     @Mock
@@ -29,7 +31,7 @@ public class ChatControllerTest {
     private ChatController chatController;
 
     @BeforeEach
-    public void setup() {
+    void setup() {
         mockMvc = MockMvcBuilders.standaloneSetup(chatController)
                 .build();
     }
@@ -45,16 +47,16 @@ public class ChatControllerTest {
         ChatCredentialsResponse mockResponse = new ChatCredentialsResponse("token",
                 "apiKey", "channelId", "userChatId", "imageUrl");
 
-        when(chatService.createChatSession(eq(fromUserId), eq(toUserId))).thenReturn(mockResponse);
+        when(chatService.createChatSession(fromUserId, toUserId)).thenReturn(mockResponse);
 
         mockMvc.perform(get("/api/chats/from/{fromUserId}/to/{toUserId}", fromUserId, toUserId))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.apiKey").exists())
+                .andExpect(jsonPath(JSON_PATH_API_KEY).exists())
                 .andExpect(jsonPath("$.channelId").exists())
                 .andExpect(jsonPath("$.imageUrl").exists())
                 .andExpect(jsonPath("$.userChatId").exists());
 
-        verify(chatService).createChatSession(eq(fromUserId), eq(toUserId));
+        verify(chatService).createChatSession(fromUserId, toUserId);
     }
 
     /**
@@ -67,17 +69,16 @@ public class ChatControllerTest {
         ChatCredentialsResponse mockResponse = new ChatCredentialsResponse("token",
                 "apiKey", null, "userChatId", "imageUrl");
 
-        when(chatService.getChatHistory(eq(userId))).thenReturn(mockResponse);
+        when(chatService.getChatHistory(userId)).thenReturn(mockResponse);
 
         mockMvc.perform(get("/api/chats/history/{userId}", userId))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.apiKey").exists())
-                .andExpect(jsonPath("$.apiKey").exists())
+                .andExpect(jsonPath(JSON_PATH_API_KEY).exists())
                 .andExpect(jsonPath("$.imageUrl").exists())
                 .andExpect(jsonPath("$.userChatId").exists())
                 .andExpect(jsonPath("$.channelId").value(mockResponse.channelId()));
 
-        verify(chatService).getChatHistory(eq(userId));
+        verify(chatService).getChatHistory(userId);
     }
 
     /**

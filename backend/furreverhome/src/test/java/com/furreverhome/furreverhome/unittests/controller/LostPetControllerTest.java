@@ -32,6 +32,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  */
 class LostPetControllerTest {
 
+    private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
+
     private MockMvc mockMvc;
 
     @Mock
@@ -132,9 +134,9 @@ class LostPetControllerTest {
 
     private String toJsonString(final Object obj) {
         try {
-            return new ObjectMapper().writeValueAsString(obj);
+            return OBJECT_MAPPER.writeValueAsString(obj);
         } catch (Exception e) {
-            throw new RuntimeException(e);
+            throw new IllegalStateException("Failed to convert object to JSON string", e);
         }
     }
 }

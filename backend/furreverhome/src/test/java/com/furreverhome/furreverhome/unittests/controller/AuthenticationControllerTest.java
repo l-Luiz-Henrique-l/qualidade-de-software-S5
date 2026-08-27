@@ -7,11 +7,13 @@ import com.furreverhome.furreverhome.dto.auth.RefreshTokenRequest;
 import com.furreverhome.furreverhome.dto.auth.SigninRequest;
 import com.furreverhome.furreverhome.services.authenticationservices.AuthenticationService;
 import com.furreverhome.furreverhome.services.jwtservices.JwtService;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.mockito.MockitoAnnotations;
+import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.servlet.view.RedirectView;
@@ -21,10 +23,12 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
 
+@ExtendWith(MockitoExtension.class)
 class AuthenticationControllerTest {
 
     @Mock
     private AuthenticationService authenticationService;
+
     @Mock
     private JwtService jwtService;
 
@@ -33,11 +37,6 @@ class AuthenticationControllerTest {
 
     @InjectMocks
     private AuthenticationController authenticationController;
-
-    @BeforeEach
-    void setUp() {
-        MockitoAnnotations.openMocks(this);
-    }
 
     /**
      * Tests the {@link AuthenticationController#signin(SigninRequest)} method.
@@ -96,58 +95,21 @@ class AuthenticationControllerTest {
      * when the token is invalid.
      * Verifies that the controller redirects to the login URL with a message indicating an invalid token.
      */
-    @Test
-    public void testShowChangePasswordPage_InvalidToken() {
+        @ParameterizedTest
+        @CsvSource({
+            "invalidToken, http://example.com/login?message=Invalid+token.",
+            "expiredToken, http://example.com/login?message=Token+has+expired.",
+            "validToken, http://example.com/updatePassword?token=validToken"
+        })
+        void testShowChangePasswordPage(String token, String expectedUrl) {
         // Given
-        String token = "invalidToken";
         when(authenticationService.buildPasswordResetRedirectUrl(eq(token), anyString(), anyString()))
-                .thenReturn("http://example.com/login?message=Invalid+token.");
+            .thenReturn(expectedUrl);
 
         // When
         RedirectView redirectView = authenticationController.showChangePasswordPage(token);
 
         // Then
-        assertEquals("http://example.com/login?message=Invalid+token.", redirectView.getUrl());
+        assertEquals(expectedUrl, redirectView.getUrl());
     }
-
-    /**
-     * Tests the {@link AuthenticationController#showChangePasswordPage(String)} method
-     * when the token is expired.
-     * Verifies that the controller redirects to the login URL with a message indicating an expired token.
-     */
-    @Test
-    public void testShowChangePasswordPage_ExpiredToken() {
-        // Given
-        String token = "expiredToken";
-        when(authenticationService.buildPasswordResetRedirectUrl(eq(token), anyString(), anyString()))
-                .thenReturn("http://example.com/login?message=Token+has+expired.");
-
-        // When
-        RedirectView redirectView = authenticationController.showChangePasswordPage(token);
-
-        // Then
-        assertEquals("http://example.com/login?message=Token+has+expired.", redirectView.getUrl());
-    }
-
-    /**
-     * Tests the {@link AuthenticationController#showChangePasswordPage(String)} method
-     * when the token is valid.
-     * Verifies that the controller redirects to the update password URL with the valid token.
-     */
-    @Test
-    public void testShowChangePasswordPage_ValidToken() {
-        // Given
-        String token = "validToken";
-        when(authenticationService.buildPasswordResetRedirectUrl(eq(token), anyString(), anyString()))
-                .thenReturn("http://example.com/updatePassword?token=validToken");
-
-        // When
-        RedirectView redirectView = authenticationController.showChangePasswordPage(token);
-
-        // Then
-        assertEquals("http://example.com/updatePassword?token=validToken", redirectView.getUrl());
-    }
-
-
-
 }
