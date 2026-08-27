@@ -14,9 +14,10 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.List;
+import java.util.NoSuchElementException;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 /**
  * Pet lookup and vaccination management.
@@ -39,10 +40,10 @@ public class PetServiceImpl implements PetService {
             Pet pet = optionalPet.get();
             List<String> vaccineNameList = petVaccinationRepository.findByPet(pet).stream()
                     .map(PetVaccination::getVaccineName)
-                    .collect(Collectors.toList());
+                    .toList();
             return petMapper.toDto(pet, vaccineNameList);
         } else {
-            throw new RuntimeException("Pet not found.");
+            throw new NoSuchElementException("Pet not found.");
         }
     }
 
@@ -65,15 +66,15 @@ public class PetServiceImpl implements PetService {
                 return new GenericResponse("Vaccination added.");
             }
         } else {
-            throw new RuntimeException("Pet with petID " + petID + " not found.");
+            throw new NoSuchElementException("Pet with petID " + petID + " not found.");
         }
     }
 
     /**
      * Updates the pet vaccination notification information based on the next vaccination date.
      */
-    private void updatePetVaccinationNotificationInfo(Pet pet) {
-        LocalDate today = LocalDate.now(); // Atualizado para LocalDate
+    public void updatePetVaccinationNotificationInfo(Pet pet) {
+        LocalDate today = LocalDate.now(ZoneId.systemDefault()); // Atualizado para LocalDate
         Optional<PetVaccination> petVaccination = petVaccinationRepository.findFirstByPetAndDateGreaterThanOrderByDateAsc(pet, today);
 
         if (petVaccination.isPresent()) {
