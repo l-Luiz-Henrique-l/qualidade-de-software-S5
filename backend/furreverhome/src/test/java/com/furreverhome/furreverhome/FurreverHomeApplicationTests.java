@@ -9,6 +9,7 @@ class FurreverHomeApplicationTests {
 
 	@Test
 	void contextLoads() {
+		// Intentionally empty: tests if the Spring ApplicationContext loads successfully
 	}
 
 }
