@@ -10,6 +10,13 @@ import java.time.LocalDate;
 public class PetDataGenerator {
 
     /**
+     * Private constructor to prevent instantiation of utility class.
+     */
+    private PetDataGenerator() {
+        throw new UnsupportedOperationException("Utility class cannot be instantiated");
+    }
+
+    /**
      * Creates a mock PetVaccinationInfo object with the provided parameters.
      *
      * @param petId               The ID of the pet.
@@ -34,7 +41,6 @@ public class PetDataGenerator {
         shelter.setUser(new User()); // Assuming User is a class that contains an email field
         shelter.getUser().setEmail("test@example.com"); // Ensure this is set
         pet.setShelter(shelter);
-
 
         PetVaccinationInfo petVaccinationInfo = new PetVaccinationInfo();
         petVaccinationInfo.setPetID(petId);
