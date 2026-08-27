@@ -26,7 +26,11 @@ import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
-public class ShelterServiceTest {
+class ShelterServiceTest {
+
+    private static final String BREED_LABRADOR = "Labrador";
+    private static final String COLOUR_GOLDEN = "Golden";
+    private static final String PET_IMAGE_DOG = "dog.jpg";
 
     @Mock
     private PetRepository petRepository;
@@ -89,11 +93,11 @@ public class ShelterServiceTest {
         Long petID = 2L;
         RegisterPetRequest updatePetRequest = new RegisterPetRequest();
         updatePetRequest.setType("Dog");
-        updatePetRequest.setBreed("Labrador");
-        updatePetRequest.setColour("Golden");
+        updatePetRequest.setBreed(BREED_LABRADOR);
+        updatePetRequest.setColour(COLOUR_GOLDEN);
         updatePetRequest.setGender("Male");
         updatePetRequest.setBirthdate(LocalDate.of(2001, 6, 11));
-        updatePetRequest.setPetImage("dog.jpg");
+        updatePetRequest.setPetImage(PET_IMAGE_DOG);
         Pet pet = new Pet();
         pet.setPetID(petID);
         when(petRepository.findById(petID)).thenReturn(Optional.of(pet));
@@ -219,23 +223,23 @@ public class ShelterServiceTest {
      * It ensures that the pet is saved successfully and the correct PetDto is returned.
      */
     @Test
-    void registerPet_ShouldSavePetAndReturnPetDto() throws Exception {
+    void registerPetShouldSavePetAndReturnPetDto() {
 
         RegisterPetRequest updatePetRequest = new RegisterPetRequest();
         updatePetRequest.setType("Dog");
-        updatePetRequest.setBreed("Labrador");
-        updatePetRequest.setColour("Golden");
+        updatePetRequest.setBreed(BREED_LABRADOR);
+        updatePetRequest.setColour(COLOUR_GOLDEN);
         updatePetRequest.setGender("Male");
         updatePetRequest.setBirthdate(LocalDate.of(2001, 6, 11));
-        updatePetRequest.setPetImage("dog.jpg");
+        updatePetRequest.setPetImage(PET_IMAGE_DOG);
 
         PetDto expectedDto = new PetDto();
         expectedDto.setType("Dog");
-        expectedDto.setBreed("Labrador");
-        expectedDto.setColour("Golden");
+        expectedDto.setBreed(BREED_LABRADOR);
+        expectedDto.setColour(COLOUR_GOLDEN);
         expectedDto.setGender("Male");
         expectedDto.setBirthdate(LocalDate.of(2001, 6, 11));
-        expectedDto.setPetImage("dog.jpg");
+        expectedDto.setPetImage(PET_IMAGE_DOG);
         expectedDto.setPetMedicalHistory(null);
         expectedDto.setShelter(null);
         expectedDto.setAdopted(false);
