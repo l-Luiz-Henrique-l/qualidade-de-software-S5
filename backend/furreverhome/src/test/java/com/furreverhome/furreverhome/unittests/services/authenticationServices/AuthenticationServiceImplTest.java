@@ -2,8 +2,15 @@ package com.furreverhome.furreverhome.unittests.services.authenticationservices;
 
 import com.furreverhome.furreverhome.dto.auth.JwtAuthenticationResponse;
 import com.furreverhome.furreverhome.dto.auth.SigninRequest;
+import com.furreverhome.furreverhome.entities.PetAdopter;
+import com.furreverhome.furreverhome.entities.User;
 import com.furreverhome.furreverhome.repository.PetAdopterRepository;
 import com.furreverhome.furreverhome.repository.ShelterRepository;
+import com.furreverhome.furreverhome.repository.UserRepository;
+import com.furreverhome.furreverhome.services.authenticationservices.AuthenticationServiceImpl;
+import com.furreverhome.furreverhome.services.authenticationservices.PasswordResetService;
+import com.furreverhome.furreverhome.services.authenticationservices.UserRegistrationService;
+import com.furreverhome.furreverhome.services.jwtservices.JwtService;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -16,14 +23,6 @@ import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 
-import com.furreverhome.furreverhome.entities.User;
-import com.furreverhome.furreverhome.entities.PetAdopter;
-import com.furreverhome.furreverhome.repository.UserRepository;
-import com.furreverhome.furreverhome.services.authenticationservices.AuthenticationServiceImpl;
-import com.furreverhome.furreverhome.services.authenticationservices.PasswordResetService;
-import com.furreverhome.furreverhome.services.authenticationservices.UserRegistrationService;
-import com.furreverhome.furreverhome.services.jwtservices.JwtService;
-
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -35,18 +34,19 @@ import static org.mockito.Mockito.*;
  * {@link AuthenticationServiceImpl} after extracting registration to
  * {@link UserRegistrationService}, password recovery to
  * {@link PasswordResetService}, and admin bootstrap to
- * {@code AdminBootstrapService}. See {@code UserRegistrationServiceImplTest},
- * {@code PasswordResetServiceImplTest}, and {@code AdminBootstrapServiceTest}
- * for the tests that used to live here.
+ * {@code AdminBootstrapService}.
  */
 @ExtendWith(MockitoExtension.class)
 class AuthenticationServiceImplTest {
+
+    private static final String USER_EMAIL = "user@example.com";
 
     @Mock
     private UserRepository userRepository;
 
     @Mock
     private ShelterRepository shelterRepository;
+
     @Mock
     private PetAdopterRepository petAdopterRepository;
 
@@ -71,7 +71,7 @@ class AuthenticationServiceImplTest {
     void setUp() {
         mockUser = new User();
         mockUser.setId(1L);
-        mockUser.setEmail("user@example.com");
+        mockUser.setEmail(USER_EMAIL);
         mockUser.setPassword("encodedPassword");
         mockUser.setVerified(true);
     }
@@ -83,11 +83,11 @@ class AuthenticationServiceImplTest {
     @Test
     void testSigninSuccessForPetAdopter() {
         SigninRequest signinRequest = new SigninRequest();
-        signinRequest.setEmail("user@example.com");
+        signinRequest.setEmail(USER_EMAIL);
         signinRequest.setPassword("password");
         when(userRepository.findByEmail(signinRequest.getEmail())).thenReturn(Optional.of(mockUser));
-        when(shelterRepository.findByUserId(mockUser.getId())).thenReturn(Optional.ofNullable(null));
-        when(petAdopterRepository.findByUserId(mockUser.getId())).thenReturn(Optional.ofNullable(mock(PetAdopter.class)));
+        when(shelterRepository.findByUserId(mockUser.getId())).thenReturn(Optional.empty());
+        when(petAdopterRepository.findByUserId(mockUser.getId())).thenReturn(Optional.of(mock(PetAdopter.class)));
         when(authenticationManager.authenticate(any(Authentication.class))).thenReturn(null);
         when(jwtService.generateToken(any(User.class))).thenReturn("mockJwtToken");
         when(jwtService.generateRefreshToken(any(), any(User.class))).thenReturn("mockRefreshToken");
@@ -112,7 +112,7 @@ class AuthenticationServiceImplTest {
     void testSigninWithBadCredentials() {
         // Arrange
         SigninRequest signinRequest = new SigninRequest();
-        signinRequest.setEmail("user@example.com");
+        signinRequest.setEmail(USER_EMAIL);
         signinRequest.setPassword("password");
         when(authenticationManager.authenticate(any(Authentication.class))).thenThrow(new BadCredentialsException("Incorrect username or password"));
 
@@ -131,11 +131,12 @@ class AuthenticationServiceImplTest {
     @Test
     void signinWithUnverifiedUser() {
         mockUser.setVerified(false);
-        when(userRepository.findByEmail("user@example.com")).thenReturn(Optional.of(mockUser));
-        when(authenticationManager.authenticate(any())).thenReturn(mock(Authentication.class));
+        when(userRepository.findByEmail(USER_EMAIL)).thenReturn(Optional.of(mockUser));
+        Authentication authentication = mock(Authentication.class);
+        when(authenticationManager.authenticate(any())).thenReturn(authentication);
 
         SigninRequest signinRequest = new SigninRequest();
-        signinRequest.setEmail("user@example.com");
+        signinRequest.setEmail(USER_EMAIL);
         signinRequest.setPassword("password");
 
         JwtAuthenticationResponse response = authenticationService.signin(signinRequest);
@@ -150,15 +151,14 @@ class AuthenticationServiceImplTest {
     @Test
     void testVerifyByEmailUserExistsUserVerified() {
         // Arrange
-        String email = "user@example.com";
         User user = new User();
-        user.setEmail(email);
+        user.setEmail(USER_EMAIL);
         user.setVerified(false);
 
-        when(userRepository.findByEmail(email)).thenReturn(Optional.of(user));
+        when(userRepository.findByEmail(USER_EMAIL)).thenReturn(Optional.of(user));
 
         // Act
-        boolean result = authenticationService.verifyByEmail(email);
+        boolean result = authenticationService.verifyByEmail(USER_EMAIL);
 
         // Assert
         assertTrue(result);
@@ -172,12 +172,12 @@ class AuthenticationServiceImplTest {
     @Test
     void testVerifyByEmailUserDoesNotExistReturnFalse() {
         // Arrange
-        String email = "nonexistent@example.com";
+        String nonExistingEmail = "nonexistent@example.com";
 
-        when(userRepository.findByEmail(email)).thenReturn(Optional.empty());
+        when(userRepository.findByEmail(nonExistingEmail)).thenReturn(Optional.empty());
 
         // Act
-        boolean result = authenticationService.verifyByEmail(email);
+        boolean result = authenticationService.verifyByEmail(nonExistingEmail);
 
         // Assert
         assertFalse(result);
