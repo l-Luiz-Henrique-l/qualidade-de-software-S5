@@ -6,7 +6,6 @@ import com.furreverhome.furreverhome.entities.Shelter;
 import com.furreverhome.furreverhome.entities.User;
 
 import java.time.LocalDate;
-import java.util.Date;
 
 public class PetDataGenerator {
 
@@ -27,7 +26,7 @@ public class PetDataGenerator {
         pet.setBreed(breed);
         pet.setColour("Black");
         pet.setGender("Male");
-        pet.setBirthdate(new Date());
+        pet.setBirthdate(LocalDate.now());
         pet.setAge(3);
         pet.setAdopted(false);
 
