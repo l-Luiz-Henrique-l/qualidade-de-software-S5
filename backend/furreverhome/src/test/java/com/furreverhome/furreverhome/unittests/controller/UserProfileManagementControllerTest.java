@@ -32,7 +32,18 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 
 @ExtendWith(MockitoExtension.class)
-public class UserProfileManagementControllerTest {
+class UserProfileManagementControllerTest {
+
+    private static final String API_USERS_URL = "/api/users/{userId}";
+    private static final String SHELTER_NAME = "Happy Paws Shelter";
+    private static final String SHELTER_ADDRESS = "1234 Bark St";
+    private static final String SHELTER_CITY = "Puptown";
+    private static final String SHELTER_COUNTRY = "Furdia";
+    private static final String SHELTER_ZIPCODE = "PAW123";
+    private static final String SHELTER_CONTACT = "+1234567890";
+    private static final String SHELTER_IMAGE = "image";
+    private static final String SHELTER_LICENSE = "SHL-7890123";
+
     private MockMvc mockMvc;
     private ObjectMapper objectMapper;
 
@@ -43,7 +54,7 @@ public class UserProfileManagementControllerTest {
     private UserProfileManagementController userProfileManagementController;
 
     @BeforeEach
-    public void setup() {
+    void setup() {
         mockMvc = MockMvcBuilders.standaloneSetup(userProfileManagementController)
                 .setControllerAdvice(new GlobalExceptionHandler())
                 .build();
@@ -79,7 +90,7 @@ public class UserProfileManagementControllerTest {
 
         when(userProfileManagementService.updateUserProfile(anyLong(), any(UpdateUserProfileRequestDto.class))).thenReturn(responseDto);
 
-        mockMvc.perform(put("/api/users/{userId}", userId)
+        mockMvc.perform(put(API_USERS_URL, userId)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(requestDto)))
                 .andExpect(status().isOk())
@@ -107,15 +118,15 @@ public class UserProfileManagementControllerTest {
             "67890"            // zipcode
         );
 
-        given(userProfileManagementService.getUserProfile(eq(userId))).willReturn(responseDto);
+        given(userProfileManagementService.getUserProfile(userId)).willReturn(responseDto);
 
-        mockMvc.perform(get("/api/users/{userId}", userId))
+        mockMvc.perform(get(API_USERS_URL, userId))
                 .andDo(print())
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.firstName").value("Jane"))
                 .andExpect(jsonPath("$.lastName").value("Doe"));
 
-        verify(userProfileManagementService).getUserProfile(eq(userId));
+        verify(userProfileManagementService).getUserProfile(userId);
     }
 
     /**
@@ -125,13 +136,13 @@ public class UserProfileManagementControllerTest {
     @Test
     void testGetUserProfileNotFound() throws Exception {
         Long userId = 2L;
-        given(userProfileManagementService.getUserProfile(eq(userId))).willThrow(new EntityNotFoundException("User not found"));
+        given(userProfileManagementService.getUserProfile(userId)).willThrow(new EntityNotFoundException("User not found"));
 
-        mockMvc.perform(get("/api/users/{userId}", userId))
+        mockMvc.perform(get(API_USERS_URL, userId))
                 .andDo(print())
                 .andExpect(status().isNotFound());
 
-        verify(userProfileManagementService).getUserProfile(eq(userId));
+        verify(userProfileManagementService).getUserProfile(userId);
     }
 
     /**
@@ -142,27 +153,27 @@ public class UserProfileManagementControllerTest {
     void testUpdateShelterProfileSuccess() throws Exception {
         Long shelterId = 1L;
         UpdateShelterProfileRequestDto requestDto = new UpdateShelterProfileRequestDto(
-            "Happy Paws Shelter", // name
-            "1234 Bark St",       // address
-            "Puptown",            // city
-            "Furdia",             // country
-            "PAW123",             // zipcode
-            100L,                 // capacity (Long value, hence the 'L' suffix)
-            "+1234567890",        // contact
-            "image", // imageBase64 (example base64 string)
-            "SHL-7890123"         // license
+            SHELTER_NAME,    // name
+            SHELTER_ADDRESS, // address
+            SHELTER_CITY,    // city
+            SHELTER_COUNTRY, // country
+            SHELTER_ZIPCODE, // zipcode
+            100L,            // capacity
+            SHELTER_CONTACT, // contact
+            SHELTER_IMAGE,   // imageBase64
+            SHELTER_LICENSE  // license
         );
         UpdateShelterProfileResponseDto responseDto = new UpdateShelterProfileResponseDto(
-            shelterId, // id
-            "Happy Paws Shelter", // name
-            "1234 Bark St", // address
-            "Puptown", // city
-            "PAW123", // zipcode
-            100L, // capacity
-            "+1234567890", // contact
-            "image", // imageBase64
-            "SHL-7890123", // license
-            "Furdia" // country
+            shelterId,       // id
+            SHELTER_NAME,    // name
+            SHELTER_ADDRESS, // address
+            SHELTER_CITY,    // city
+            SHELTER_ZIPCODE, // zipcode
+            100L,            // capacity
+            SHELTER_CONTACT, // contact
+            SHELTER_IMAGE,   // imageBase64
+            SHELTER_LICENSE, // license
+            SHELTER_COUNTRY  // country
         );
 
         given(userProfileManagementService.updateShelterProfile(eq(shelterId), any(UpdateShelterProfileRequestDto.class))).willReturn(responseDto);
@@ -172,8 +183,8 @@ public class UserProfileManagementControllerTest {
                         .content(objectMapper.writeValueAsString(requestDto)))
                 .andDo(print())
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.name").value("Happy Paws Shelter"))
-                .andExpect(jsonPath("$.address").value("1234 Bark St"));
+                .andExpect(jsonPath("$.name").value(SHELTER_NAME))
+                .andExpect(jsonPath("$.address").value(SHELTER_ADDRESS));
 
         verify(userProfileManagementService).updateShelterProfile(eq(shelterId), any(UpdateShelterProfileRequestDto.class));
     }
@@ -186,15 +197,15 @@ public class UserProfileManagementControllerTest {
     void testUpdateShelterProfileNotFound() throws Exception {
         Long shelterId = 2L;
         UpdateShelterProfileRequestDto requestDto = new UpdateShelterProfileRequestDto(
-            "Happy Paws Shelter", // name
-            "1234 Bark St",       // address
-            "Puptown",            // city
-            "Furdia",             // country
-            "PAW123",             // zipcode
-            100L,                 // capacity (Long value, hence the 'L' suffix)
-            "+1234567890",        // contact
-            "image", // imageBase64 (example base64 string)
-            "SHL-7890123"         // license
+            SHELTER_NAME,    // name
+            SHELTER_ADDRESS, // address
+            SHELTER_CITY,    // city
+            SHELTER_COUNTRY, // country
+            SHELTER_ZIPCODE, // zipcode
+            100L,            // capacity
+            SHELTER_CONTACT, // contact
+            SHELTER_IMAGE,   // imageBase64
+            SHELTER_LICENSE  // license
         );
 
         given(userProfileManagementService.updateShelterProfile(eq(shelterId), any(UpdateShelterProfileRequestDto.class))).willThrow(new EntityNotFoundException("Shelter not found"));
@@ -227,7 +238,7 @@ public class UserProfileManagementControllerTest {
 
         given(userProfileManagementService.updateUserProfile(eq(userId), any(UpdateUserProfileRequestDto.class))).willThrow(new AccessDeniedException("Unauthorized"));
 
-        mockMvc.perform(put("/api/users/{userId}", userId)
+        mockMvc.perform(put(API_USERS_URL, userId)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(requestDto)))
                 .andDo(print())

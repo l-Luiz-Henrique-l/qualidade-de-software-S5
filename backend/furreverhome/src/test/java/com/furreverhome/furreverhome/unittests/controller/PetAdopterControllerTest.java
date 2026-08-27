@@ -6,14 +6,17 @@ import com.furreverhome.furreverhome.dto.GenericResponse;
 import com.furreverhome.furreverhome.dto.pet.PetAdoptionRequestDto;
 import com.furreverhome.furreverhome.dto.pet.PetDto;
 import com.furreverhome.furreverhome.dto.petadopter.PetAdopterDto;
-import com.furreverhome.furreverhome.dto.petadopter.*;
+import com.furreverhome.furreverhome.dto.petadopter.PetResponseDtoListDto;
+import com.furreverhome.furreverhome.dto.petadopter.SearchPetDto;
+import com.furreverhome.furreverhome.dto.petadopter.SearchShelterDto;
+import com.furreverhome.furreverhome.dto.petadopter.ShelterResponseDto;
+import com.furreverhome.furreverhome.dto.petadopter.ShelterResponseDtoListDto;
 import com.furreverhome.furreverhome.services.petadopterservices.PetAdopterService;
 import com.furreverhome.furreverhome.services.petservice.PetService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
@@ -23,11 +26,15 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.mock;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-public class PetAdopterControllerTest {
+class PetAdopterControllerTest {
+
+    private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
+
     private MockMvc mockMvc;
 
     @Mock
@@ -41,8 +48,6 @@ public class PetAdopterControllerTest {
     private PetAdopterDto user;
 
     private ShelterResponseDto shelter;
-
-    private PetResponseDto pet;
 
     @BeforeEach
     void setUp() {
@@ -66,14 +71,6 @@ public class PetAdopterControllerTest {
         shelter.setCountry("CountryName");
         shelter.setZipcode("123456");
         shelter.setRejected(false);
-
-        //Create Pet
-        pet = new PetResponseDto();
-        pet.setType("Dog");
-        pet.setBreed("Golden Retriever");
-        pet.setColor("Golden");
-        pet.setGender("Male");
-        pet.setAdopted(false);
     }
 
     /**
@@ -81,7 +78,7 @@ public class PetAdopterControllerTest {
      * @throws Exception If an error occurs during the test execution.
      */
     @Test
-    public void testGetAllSheltersReturnsListReturnedByServiceMethod() throws Exception{
+    void testGetAllSheltersReturnsListReturnedByServiceMethod() throws Exception {
         List<ShelterResponseDto> expectedResults = new ArrayList<>();
 
         expectedResults.add(shelter);
@@ -97,11 +94,11 @@ public class PetAdopterControllerTest {
      * @throws Exception If an error occurs during the test execution.
      */
     @Test
-    public void testGetPetAdopterByUserWhenUserExist() throws Exception{
+    void testGetPetAdopterByUserWhenUserExist() throws Exception {
 
         Long userId = 1L;
         given(petAdopterService.getPetAdopterDetailsById(userId)).willReturn(user);
-        mockMvc.perform(get("/api/petadopter/{userId}",userId))
+        mockMvc.perform(get("/api/petadopter/{userId}", userId))
                 .andExpect(status().isOk());
 
     }
@@ -111,11 +108,11 @@ public class PetAdopterControllerTest {
      * @throws Exception If an error occurs during the test execution.
      */
     @Test
-    public void testGetPetAdopterByUserWhenUserDoesNotExist() throws Exception{
+    void testGetPetAdopterByUserWhenUserDoesNotExist() throws Exception {
 
         Long userId = 2L;
         given(petAdopterService.getPetAdopterDetailsById(userId)).willReturn(null);
-        mockMvc.perform(get("/api/petadopter/{userId}",userId))
+        mockMvc.perform(get("/api/petadopter/{userId}", userId))
                 .andExpect(status().isNotFound());
     }
 
@@ -124,7 +121,7 @@ public class PetAdopterControllerTest {
      * @throws Exception If an error occurs during the test execution.
      */
     @Test
-    public void testSearchShelter() throws Exception{
+    void testSearchShelter() throws Exception {
 
         ShelterResponseDtoListDto expectedResults = new ShelterResponseDtoListDto();
 
@@ -143,7 +140,7 @@ public class PetAdopterControllerTest {
      * @throws Exception If an error occurs during the test execution.
      */
     @Test
-    public void testSearchPet() throws Exception{
+    void testSearchPet() throws Exception {
 
         PetResponseDtoListDto expectedResults = new PetResponseDtoListDto();
 
@@ -162,10 +159,10 @@ public class PetAdopterControllerTest {
      * @throws Exception If an error occurs during the test execution.
      */
     @Test
-    public void testAdoptPetRequest() throws Exception{
+    void testAdoptPetRequest() throws Exception {
         PetAdoptionRequestDto petAdoptionRequestDto = new PetAdoptionRequestDto();
 
-        GenericResponse g = Mockito.mock(GenericResponse.class);
+        GenericResponse g = mock(GenericResponse.class);
 
         given(petAdopterService.adoptPetRequest(petAdoptionRequestDto)).willReturn(g);
 
@@ -180,14 +177,14 @@ public class PetAdopterControllerTest {
      * @throws Exception If an error occurs during the test execution.
      */
     @Test
-    public void testGetPetInfo() throws Exception{
+    void testGetPetInfo() throws Exception {
 
         PetDto petDto = new PetDto();
-        Long petID = 1l;
+        Long petID = 1L;
 
         given(petService.getPetInfo(petID)).willReturn(petDto);
 
-        mockMvc.perform(get("/api/petadopter/pets/{petID}",petID))
+        mockMvc.perform(get("/api/petadopter/pets/{petID}", petID))
                 .andExpect(status().isOk());
     }
 
@@ -196,7 +193,7 @@ public class PetAdopterControllerTest {
      * @throws Exception If an error occurs during the test execution.
      */
     @Test
-    public void requestExistsBothExistsReturns200() throws Exception {
+    void requestExistsBothExistsReturns200() throws Exception {
         long petID = 2L;
         long petAdopterID = 2L;
         given(petAdopterService.requestExists(petID, petAdopterID)).willReturn(true);
@@ -211,7 +208,7 @@ public class PetAdopterControllerTest {
      * @throws Exception If an error occurs during the test execution.
      */
     @Test
-    public void requestExistsPetAdopterDoesNotExistReturns404() throws Exception {
+    void requestExistsPetAdopterDoesNotExistReturns404() throws Exception {
         long petID = 2L;
         long petAdopterID = 2L;
         given(petAdopterService.requestExists(petID, petAdopterID)).willReturn(false);
@@ -222,14 +219,15 @@ public class PetAdopterControllerTest {
     }
 
     /**
-     * util function to covert object to json
-     * @param obj
-     * @return
-     */    private String toJsonString(final Object obj) {
+     * Utility function to convert object to JSON.
+     * @param obj Object to serialize
+     * @return JSON string
+     */
+    private String toJsonString(final Object obj) {
         try {
-            return new ObjectMapper().writeValueAsString(obj);
+            return OBJECT_MAPPER.writeValueAsString(obj);
         } catch (Exception e) {
-            throw new RuntimeException(e);
+            throw new IllegalStateException("Failed to serialize object to JSON", e);
         }
     }
 }

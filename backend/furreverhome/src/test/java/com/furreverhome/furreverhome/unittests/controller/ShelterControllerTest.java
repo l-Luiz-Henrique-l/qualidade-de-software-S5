@@ -32,7 +32,8 @@ import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-public class ShelterControllerTest {
+class ShelterControllerTest {
+
     private MockMvc mockMvc;
 
     @Mock
@@ -78,7 +79,7 @@ public class ShelterControllerTest {
      * Test case to verify successful editing of a pet in the shelter.
      */
     @Test
-    void editPetInShelter_Success() {
+    void editPetInShelterSuccess() {
         RegisterPetRequest registerPetRequest = new RegisterPetRequest();
         registerPetRequest.setType("Dog");
         registerPetRequest.setBreed("Labrador");
@@ -114,12 +115,13 @@ public class ShelterControllerTest {
     @Test
     void deletePetInShelterDeletedSuccessfully() {
         Long petID = 2L;
-        when(shelterService.deletePet(eq(petID))).thenReturn(new GenericResponse("Pet deleted."));
+        when(shelterService.deletePet(petID)).thenReturn(new GenericResponse("Pet deleted."));
         ResponseEntity<GenericResponse> responseEntity = shelterController.deletePetInShelter(petID);
-        verify(shelterService, times(1)).deletePet(eq(petID));
+        verify(shelterService, times(1)).deletePet(petID);
         assertEquals(HttpStatus.OK, responseEntity.getStatusCode());
-        assertNotNull(responseEntity.getBody());
-        assertEquals("Pet deleted.", responseEntity.getBody().getMessage());
+        GenericResponse responseBody = responseEntity.getBody();
+        assertNotNull(responseBody);
+        assertEquals("Pet deleted.", responseBody.getMessage());
     }
 
     /**
@@ -150,9 +152,9 @@ public class ShelterControllerTest {
     void changeAdoptedStatusChangedSuccessfully() {
         Long petId = 1L;
         String status = "adopted";
-        when(shelterService.changeAdoptedStatus(eq(petId), eq(status))).thenReturn(true);
+        when(shelterService.changeAdoptedStatus(petId, status)).thenReturn(true);
         ResponseEntity<?> responseEntity = shelterController.changeAdoptedStatus(petId, status);
-        verify(shelterService, times(1)).changeAdoptedStatus(eq(petId), eq(status));
+        verify(shelterService, times(1)).changeAdoptedStatus(petId, status);
         assertEquals(HttpStatus.OK, responseEntity.getStatusCode());
     }
 
@@ -164,9 +166,9 @@ public class ShelterControllerTest {
     void changeAdoptedStatusFailureReturnsNotFound() {
         Long petId = 1L;
         String status = "adopted";
-        when(shelterService.changeAdoptedStatus(eq(petId), eq(status))).thenReturn(false);
+        when(shelterService.changeAdoptedStatus(petId, status)).thenReturn(false);
         ResponseEntity<?> responseEntity = shelterController.changeAdoptedStatus(petId, status);
-        verify(shelterService, times(1)).changeAdoptedStatus(eq(petId), eq(status));
+        verify(shelterService, times(1)).changeAdoptedStatus(petId, status);
         assertEquals(HttpStatus.NOT_FOUND, responseEntity.getStatusCode());
     }
 
@@ -179,10 +181,10 @@ public class ShelterControllerTest {
         Long petID = 1L;
         PetDto petDto = new PetDto();
 
-        when(petService.getPetInfo(eq(petID))).thenReturn(petDto);
+        when(petService.getPetInfo(petID)).thenReturn(petDto);
         ResponseEntity<PetDto> responseEntity = shelterController.getPetInfo(petID);
 
-        verify(petService, times(1)).getPetInfo(eq(petID));
+        verify(petService, times(1)).getPetInfo(petID);
         assertEquals(HttpStatus.OK, responseEntity.getStatusCode());
         assertNotNull(responseEntity.getBody());
         assertEquals(petDto, responseEntity.getBody());
@@ -196,10 +198,10 @@ public class ShelterControllerTest {
     void getPetAdoptionRequestsRetrievedSuccessfully() {
         Long petID = 1L;
         PetAdoptionRequestResponseDto adoptionRequestResponseDto = new PetAdoptionRequestResponseDto();
-        when(shelterService.getPetAdoptionRequests(eq(petID))).thenReturn(adoptionRequestResponseDto);
+        when(shelterService.getPetAdoptionRequests(petID)).thenReturn(adoptionRequestResponseDto);
         ResponseEntity<PetAdoptionRequestResponseDto> responseEntity = shelterController.getPetAdoptionRequests(petID);
 
-        verify(shelterService, times(1)).getPetAdoptionRequests(eq(petID));
+        verify(shelterService, times(1)).getPetAdoptionRequests(petID);
         assertEquals(HttpStatus.OK, responseEntity.getStatusCode());
         assertNotNull(responseEntity.getBody());
         assertEquals(adoptionRequestResponseDto, responseEntity.getBody());
@@ -217,22 +219,23 @@ public class ShelterControllerTest {
         pet1.setPetID(1L);
         pet1.setType("Dog");
         pets.add(pet1);
-        when(shelterService.getPetsForShelter(eq(shelterID))).thenReturn(pets);
+        when(shelterService.getPetsForShelter(shelterID)).thenReturn(pets);
         ResponseEntity<List<PetDto>> responseEntity = shelterController.getPetInShelter(shelterID);
 
-        verify(shelterService, times(1)).getPetsForShelter(eq(shelterID));
+        verify(shelterService, times(1)).getPetsForShelter(shelterID);
         assertEquals(HttpStatus.OK, responseEntity.getStatusCode());
         assertNotNull(responseEntity.getBody());
-        assertEquals(pets.size(), responseEntity.getBody().size());
-        PetDto returnedPet = responseEntity.getBody().get(0);
+        List<PetDto> responseBody = java.util.Objects.requireNonNull(responseEntity.getBody());
+        assertEquals(pets.size(), responseBody.size());
+        PetDto returnedPet = responseBody.get(0);
         assertEquals(pet1.getPetID(), returnedPet.getPetID());
         assertEquals(pet1.getType(), returnedPet.getType());
     }
 
     /**
-     * util function to covert object to json
+     * Util function to convert object to json
      * @param obj
-     * @return
+     * @return String JSON representation
      */
     private String toJsonString(final Object obj) {
         try {
@@ -240,7 +243,16 @@ public class ShelterControllerTest {
             objectMapper.registerModule(new JavaTimeModule());
             return objectMapper.writeValueAsString(obj);
         } catch (Exception e) {
-            throw new RuntimeException(e);
+            throw new JsonSerializationException("Failed to serialize object to JSON string", e);
+        }
+    }
+
+    /**
+     * Custom exception for handling JSON serialization failures in test utilities.
+     */
+    private static class JsonSerializationException extends RuntimeException {
+        public JsonSerializationException(String message, Throwable cause) {
+            super(message, cause);
         }
     }
 }
