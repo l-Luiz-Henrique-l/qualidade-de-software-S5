@@ -21,7 +21,30 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
-public class UserProfileManagementServiceTest {
+class UserProfileManagementServiceTest {
+
+    // --- Shared test literals ---
+    private static final Long USER_ID = 1L;
+    private static final Long SHELTER_ID = 1L;
+
+    private static final String FIRST_NAME = "John";
+    private static final String LAST_NAME = "Doe";
+    private static final String PHONE_NUMBER = "+123456789";
+    private static final String ADDRESS = "456 Elm Street";
+    private static final String CITY = "Springfield";
+    private static final String COUNTRY = "USA";
+    private static final String ZIPCODE = "12345";
+
+    private static final String SHELTER_NAME = "Happy Paws Shelter";
+    private static final String SHELTER_ADDRESS = "1234 Bark St";
+    private static final String SHELTER_CITY = "Puptown";
+    private static final String SHELTER_COUNTRY = "Furdia";
+    private static final String SHELTER_ZIPCODE = "PAW123";
+    private static final Long SHELTER_CAPACITY = 100L;
+    private static final String SHELTER_CONTACT = "+1234567890";
+    private static final String SHELTER_IMAGE_BASE64 = "image";
+    private static final String SHELTER_LICENSE = "SHL-7890123";
+
     @Mock
     private PetAdopterRepository petAdopterRepository;
 
@@ -34,37 +57,48 @@ public class UserProfileManagementServiceTest {
     @InjectMocks
     private UserProfileManagementService userProfileManagementService;
 
+    // --- DTO builder helpers ---
+
+    private UpdateUserProfileRequestDto buildUserProfileRequestDto() {
+        return new UpdateUserProfileRequestDto(FIRST_NAME, LAST_NAME, PHONE_NUMBER, ADDRESS, CITY, COUNTRY, ZIPCODE);
+    }
+
+    private UpdateShelterProfileRequestDto buildShelterProfileRequestDto() {
+        return new UpdateShelterProfileRequestDto(
+            SHELTER_NAME, SHELTER_ADDRESS, SHELTER_CITY, SHELTER_COUNTRY, SHELTER_ZIPCODE,
+            SHELTER_CAPACITY, SHELTER_CONTACT, SHELTER_IMAGE_BASE64, SHELTER_LICENSE
+        );
+    }
+
+    private UpdateShelterProfileResponseDto buildShelterProfileResponseDto(Long shelterId) {
+        return new UpdateShelterProfileResponseDto(
+            shelterId, SHELTER_NAME, SHELTER_ADDRESS, SHELTER_CITY, SHELTER_ZIPCODE,
+            SHELTER_CAPACITY, SHELTER_CONTACT, SHELTER_IMAGE_BASE64, SHELTER_LICENSE, SHELTER_COUNTRY
+        );
+    }
+
     /**
      * Test case to verify the successful update of a user profile when the user exists.
      */
     @Test
     void updateUserProfileWhenUserExists() {
         // Arrange
-        Long userId = 1L;
-        UpdateUserProfileRequestDto requestDto = new UpdateUserProfileRequestDto(
-            "John",            // firstName
-            "Doe",             // lastName
-            "+123456789",      // phoneNumber
-            "456 Elm Street",  // address
-            "Springfield",     // city
-            "USA",             // country
-            "12345"            // zipcode
-        );
+        UpdateUserProfileRequestDto requestDto = buildUserProfileRequestDto();
         PetAdopter petAdopter = new PetAdopter();
         PetAdopter updatedPetAdopter = new PetAdopter();
-        UpdateUserProfileResponseDto expectedResponse = new UpdateUserProfileResponseDto(userId, "John", "Doe", "1234567890", "123 Main St", petAdopter.getCity(), petAdopter.getCountry(), petAdopter.getZipcode());
+        UpdateUserProfileResponseDto expectedResponse = new UpdateUserProfileResponseDto(USER_ID, "John", "Doe", "1234567890", "123 Main St", petAdopter.getCity(), petAdopter.getCountry(), petAdopter.getZipcode());
 
-        when(petAdopterRepository.findByUserId(userId)).thenReturn(Optional.of(petAdopter));
+        when(petAdopterRepository.findByUserId(USER_ID)).thenReturn(Optional.of(petAdopter));
         when(userProfileMapper.toPetAdopterEntity(requestDto, petAdopter)).thenReturn(updatedPetAdopter);
         when(petAdopterRepository.save(updatedPetAdopter)).thenReturn(updatedPetAdopter);
         when(userProfileMapper.toUpdateUserProfileResponseDto(updatedPetAdopter)).thenReturn(expectedResponse);
 
         // Act
-        UpdateUserProfileResponseDto actualResponse = userProfileManagementService.updateUserProfile(userId, requestDto);
+        UpdateUserProfileResponseDto actualResponse = userProfileManagementService.updateUserProfile(USER_ID, requestDto);
 
         // Assert
         assertEquals(expectedResponse, actualResponse);
-        verify(petAdopterRepository).findByUserId(userId);
+        verify(petAdopterRepository).findByUserId(USER_ID);
         verify(userProfileMapper).toPetAdopterEntity(requestDto, petAdopter);
         verify(petAdopterRepository).save(updatedPetAdopter);
         verify(userProfileMapper).toUpdateUserProfileResponseDto(updatedPetAdopter);
@@ -77,25 +111,14 @@ public class UserProfileManagementServiceTest {
     @Test
     void updateUserProfileWhenUserDoesNotExist() {
         // Arrange
-        Long userId = 1L;
-        UpdateUserProfileRequestDto requestDto = new UpdateUserProfileRequestDto(
-            "John",            // firstName
-            "Doe",             // lastName
-            "+123456789",      // phoneNumber
-            "456 Elm Street",  // address
-            "Springfield",     // city
-            "USA",             // country
-            "12345"            // zipcode
-        );
+        UpdateUserProfileRequestDto requestDto = buildUserProfileRequestDto();
 
-        when(petAdopterRepository.findByUserId(userId)).thenReturn(Optional.empty());
+        when(petAdopterRepository.findByUserId(USER_ID)).thenReturn(Optional.empty());
 
         // Act & Assert
-        assertThrows(EntityNotFoundException.class, () -> {
-            userProfileManagementService.updateUserProfile(userId, requestDto);
-        });
+        assertThrows(EntityNotFoundException.class, () -> userProfileManagementService.updateUserProfile(USER_ID, requestDto));
 
-        verify(petAdopterRepository).findByUserId(userId);
+        verify(petAdopterRepository).findByUserId(USER_ID);
         verify(userProfileMapper, never()).toPetAdopterEntity(any(), any());
         verify(petAdopterRepository, never()).save(any());
     }
@@ -106,28 +129,20 @@ public class UserProfileManagementServiceTest {
     @Test
     void getUserProfileWhenUserExists() {
         // Arrange
-        Long userId = 1L;
         PetAdopter petAdopter = new PetAdopter();
         UpdateUserProfileResponseDto expectedResponse = new UpdateUserProfileResponseDto(
-            userId, // id
-            "Jane",            // firstName
-            "Doe",             // lastName
-            "+1987654321",     // phoneNumber
-            "789 Maple Avenue",// address
-            "Anytown",         // city
-            "Countryland",     // country
-            "67890"            // zipcode
+            USER_ID, "Jane", "Doe", "+1987654321", "789 Maple Avenue", "Anytown", "Countryland", "67890"
         );
 
-        when(petAdopterRepository.findByUserId(userId)).thenReturn(Optional.of(petAdopter));
+        when(petAdopterRepository.findByUserId(USER_ID)).thenReturn(Optional.of(petAdopter));
         when(userProfileMapper.toUpdateUserProfileResponseDto(petAdopter)).thenReturn(expectedResponse);
 
         // Act
-        UpdateUserProfileResponseDto actualResponse = userProfileManagementService.getUserProfile(userId);
+        UpdateUserProfileResponseDto actualResponse = userProfileManagementService.getUserProfile(USER_ID);
 
         // Assert
         assertEquals(expectedResponse, actualResponse);
-        verify(petAdopterRepository).findByUserId(userId);
+        verify(petAdopterRepository).findByUserId(USER_ID);
         verify(userProfileMapper).toUpdateUserProfileResponseDto(petAdopter);
     }
 
@@ -138,14 +153,12 @@ public class UserProfileManagementServiceTest {
     @Test
     void getUserProfileWhenUserDoesNotExist() {
         // Arrange
-        Long userId = 1L;
-
-        when(petAdopterRepository.findByUserId(userId)).thenReturn(Optional.empty());
+        when(petAdopterRepository.findByUserId(USER_ID)).thenReturn(Optional.empty());
 
         // Act & Assert
-        assertThrows(EntityNotFoundException.class, () -> userProfileManagementService.getUserProfile(userId));
+        assertThrows(EntityNotFoundException.class, () -> userProfileManagementService.getUserProfile(USER_ID));
 
-        verify(petAdopterRepository).findByUserId(userId);
+        verify(petAdopterRepository).findByUserId(USER_ID);
     }
 
     /**
@@ -154,44 +167,22 @@ public class UserProfileManagementServiceTest {
     @Test
     void updateShelterProfileWhenShelterExists() {
         // Arrange
-        Long shelterId = 1L;
-        UpdateShelterProfileRequestDto requestDto = new UpdateShelterProfileRequestDto(
-            "Happy Paws Shelter", // name
-            "1234 Bark St",       // address
-            "Puptown",            // city
-            "Furdia",             // country
-            "PAW123",             // zipcode
-            100L,                 // capacity (Long value, hence the 'L' suffix)
-            "+1234567890",        // contact
-            "image", // imageBase64 (example base64 string)
-            "SHL-7890123"         // license
-        );
+        UpdateShelterProfileRequestDto requestDto = buildShelterProfileRequestDto();
         Shelter shelter = new Shelter();
         Shelter updatedShelter = new Shelter();
-        UpdateShelterProfileResponseDto expectedResponse = new UpdateShelterProfileResponseDto(
-            shelterId, // id
-            "Happy Paws Shelter", // name
-            "1234 Bark St", // address
-            "Puptown", // city
-            "PAW123", // zipcode
-            100L, // capacity
-            "+1234567890", // contact
-            "image", // imageBase64
-            "SHL-7890123", // license
-            "Furdia" // country
-        );
+        UpdateShelterProfileResponseDto expectedResponse = buildShelterProfileResponseDto(SHELTER_ID);
 
-        when(shelterRepository.findByUserId(shelterId)).thenReturn(Optional.of(shelter));
+        when(shelterRepository.findByUserId(SHELTER_ID)).thenReturn(Optional.of(shelter));
         when(userProfileMapper.toShelterEntity(requestDto, shelter)).thenReturn(updatedShelter);
         when(shelterRepository.save(updatedShelter)).thenReturn(updatedShelter);
         when(userProfileMapper.toUpdateShelterProfileResponseDto(updatedShelter)).thenReturn(expectedResponse);
 
         // Act
-        UpdateShelterProfileResponseDto actualResponse = userProfileManagementService.updateShelterProfile(shelterId, requestDto);
+        UpdateShelterProfileResponseDto actualResponse = userProfileManagementService.updateShelterProfile(SHELTER_ID, requestDto);
 
         // Assert
         assertEquals(expectedResponse, actualResponse);
-        verify(shelterRepository).findByUserId(shelterId);
+        verify(shelterRepository).findByUserId(SHELTER_ID);
         verify(userProfileMapper).toShelterEntity(requestDto, shelter);
         verify(shelterRepository).save(updatedShelter);
         verify(userProfileMapper).toUpdateShelterProfileResponseDto(updatedShelter);
@@ -203,25 +194,14 @@ public class UserProfileManagementServiceTest {
     @Test
     void updateShelterProfileWhenShelterDoesNotExist() {
         // Arrange
-        Long shelterId = 1L;
-        UpdateShelterProfileRequestDto requestDto = new UpdateShelterProfileRequestDto(
-            "Happy Paws Shelter", // name
-            "1234 Bark St",       // address
-            "Puptown",            // city
-            "Furdia",             // country
-            "PAW123",             // zipcode
-            100L,                 // capacity (Long value, hence the 'L' suffix)
-            "+1234567890",        // contact
-            "image", // imageBase64 (example base64 string)
-            "SHL-7890123"         // license
-        );
+        UpdateShelterProfileRequestDto requestDto = buildShelterProfileRequestDto();
 
-        when(shelterRepository.findByUserId(shelterId)).thenReturn(Optional.empty());
+        when(shelterRepository.findByUserId(SHELTER_ID)).thenReturn(Optional.empty());
 
         // Act & Assert
-        assertThrows(EntityNotFoundException.class, () -> userProfileManagementService.updateShelterProfile(shelterId, requestDto));
+        assertThrows(EntityNotFoundException.class, () -> userProfileManagementService.updateShelterProfile(SHELTER_ID, requestDto));
 
-        verify(shelterRepository).findByUserId(shelterId);
+        verify(shelterRepository).findByUserId(SHELTER_ID);
         verify(userProfileMapper, never()).toShelterEntity(any(), any());
         verify(shelterRepository, never()).save(any());
     }
@@ -232,30 +212,18 @@ public class UserProfileManagementServiceTest {
     @Test
     void getShelterProfileWhenShelterExists() {
         // Arrange
-        Long shelterId = 1L;
         Shelter shelter = new Shelter();
-        UpdateShelterProfileResponseDto expectedResponse = new UpdateShelterProfileResponseDto(
-            shelterId, // id
-            "Happy Paws Shelter", // name
-            "1234 Bark St", // address
-            "Puptown", // city
-            "PAW123", // zipcode
-            100L, // capacity
-            "+1234567890", // contact
-            "image", // imageBase64
-            "SHL-7890123", // license
-            "Furdia" // country
-        );
+        UpdateShelterProfileResponseDto expectedResponse = buildShelterProfileResponseDto(SHELTER_ID);
 
-        when(shelterRepository.findByUserId(shelterId)).thenReturn(Optional.of(shelter));
+        when(shelterRepository.findByUserId(SHELTER_ID)).thenReturn(Optional.of(shelter));
         when(userProfileMapper.toUpdateShelterProfileResponseDto(shelter)).thenReturn(expectedResponse);
 
         // Act
-        UpdateShelterProfileResponseDto actualResponse = userProfileManagementService.getShelterProfile(shelterId);
+        UpdateShelterProfileResponseDto actualResponse = userProfileManagementService.getShelterProfile(SHELTER_ID);
 
         // Assert
         assertEquals(expectedResponse, actualResponse);
-        verify(shelterRepository).findByUserId(shelterId);
+        verify(shelterRepository).findByUserId(SHELTER_ID);
         verify(userProfileMapper).toUpdateShelterProfileResponseDto(shelter);
     }
 
@@ -265,13 +233,11 @@ public class UserProfileManagementServiceTest {
     @Test
     void getShelterProfileWhenShelterDoesNotExist() {
         // Arrange
-        Long shelterId = 1L;
-
-        when(shelterRepository.findByUserId(shelterId)).thenReturn(Optional.empty());
+        when(shelterRepository.findByUserId(SHELTER_ID)).thenReturn(Optional.empty());
 
         // Act & Assert
-        assertThrows(EntityNotFoundException.class, () -> userProfileManagementService.getShelterProfile(shelterId));
+        assertThrows(EntityNotFoundException.class, () -> userProfileManagementService.getShelterProfile(SHELTER_ID));
 
-        verify(shelterRepository).findByUserId(shelterId);
+        verify(shelterRepository).findByUserId(SHELTER_ID);
     }
 }
