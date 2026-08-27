@@ -19,7 +19,6 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -29,7 +28,7 @@ public class LostPetServiceImpl implements LostPetService {
     private final LostPetRepository lostPetRepository;
     private final JwtService jwtService;
     private final LostPetMapper lostPetMapper;
-    private final int authHeaderSubstring = 7;
+    private static final int AUTH_HEADER_SUBSTRING = 7;
 
     /**
      * Registers a lost pet with the provided details.
@@ -41,7 +40,7 @@ public class LostPetServiceImpl implements LostPetService {
      */
     @Override
     public LostPet registerLostPet(String authorizationHeader, RegisterLostPetDto registerLostPetDto) {
-        String jwt = authorizationHeader.substring(authHeaderSubstring);
+        String jwt = authorizationHeader.substring(AUTH_HEADER_SUBSTRING);
         String username = jwtService.extractUserName(jwt);
         Optional<User> user = userRepository.findByEmail(username);
         if(user.isPresent()) {
@@ -66,7 +65,7 @@ public class LostPetServiceImpl implements LostPetService {
      */
     @Override
     public List<LostPetDto> getAllLostPets() {
-        return lostPetRepository.findAll().stream().map(lostPetMapper::toDto).collect(Collectors.toList());
+        return lostPetRepository.findAll().stream().map(lostPetMapper::toDto).toList();
     }
 
     /**
@@ -94,7 +93,7 @@ public class LostPetServiceImpl implements LostPetService {
         Example<LostPet> petExample = Example.of(lostPet, exampleMatcher);
         List<LostPet> lostPetList = lostPetRepository.findAll(petExample);
         LostPetResponseDtoListDto lostPetResponseDtoListDto = new LostPetResponseDtoListDto();
-        lostPetResponseDtoListDto.setLostPetDtoList(lostPetList.stream().map(lostPetMapper::toDto).collect(Collectors.toList()));
+        lostPetResponseDtoListDto.setLostPetDtoList(lostPetList.stream().map(lostPetMapper::toDto).toList());
         return lostPetResponseDtoListDto;
     }
 
@@ -113,9 +112,9 @@ public class LostPetServiceImpl implements LostPetService {
             List<LostPet> lostPetList = lostPetRepository.findByUser(user);
             if (!lostPetList.isEmpty()) {
                 LostPetResponseDtoListDto lostPetResponseDtoListDto = new LostPetResponseDtoListDto();
-                lostPetResponseDtoListDto.setLostPetDtoList(lostPetList.stream().map(lostPetMapper::toDto).collect(Collectors.toList()));
+                lostPetResponseDtoListDto.setLostPetDtoList(lostPetList.stream().map(lostPetMapper::toDto).toList());
                 return lostPetResponseDtoListDto;
-            } else  throw new RuntimeException("No lostpets found for this user");
+            } else throw new IllegalStateException("No lost pets found for this user");
         }else throw new UserNotFoundException("User not found");
     }
 
