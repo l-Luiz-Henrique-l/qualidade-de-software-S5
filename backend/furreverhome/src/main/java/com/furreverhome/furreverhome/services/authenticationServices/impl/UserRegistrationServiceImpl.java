@@ -43,7 +43,7 @@ public class UserRegistrationServiceImpl implements UserRegistrationService {
     @Override
     public boolean register(String appUrl, SignupRequest signupRequest) throws MessagingException {
         if (userRepository.existsByEmail(signupRequest.getEmail())) {
-            throw new RuntimeException(new EmailExistsException("User Already Exists"));
+            throw new EmailExistsException("User Already Exists");
         }
 
         User user = buildBaseUser(signupRequest);
