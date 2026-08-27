@@ -35,7 +35,7 @@ public class PasswordResetServiceImpl implements PasswordResetService {
     public GenericResponse resetByEmail(final String contextPath, String email) {
         Optional<User> optionalUser = userRepository.findByEmail(email);
 
-        User user = optionalUser.get();
+        User user = optionalUser.orElseThrow(() -> new IllegalArgumentException("User not found with email: " + email));
         String token = jwtService.generateToken(user);
 
         PasswordResetToken myToken = new PasswordResetToken(token, user);
