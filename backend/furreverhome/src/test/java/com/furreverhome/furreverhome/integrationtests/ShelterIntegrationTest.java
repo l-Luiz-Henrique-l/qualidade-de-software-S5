@@ -14,12 +14,10 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
-import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.test.context.ContextConfiguration;
 
@@ -32,6 +30,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 @AutoConfigureMockMvc
 @EnableJpaRepositories("com.furreverhome.furreverhome.repository")
 public class ShelterIntegrationTest {
+
     public String serverLink = "http://localhost:";
 
     @LocalServerPort
@@ -49,21 +48,18 @@ public class ShelterIntegrationTest {
     @Autowired
     private PetRepository petRepository;
 
-    User shelterUser;
+    private User shelterUser;
+    private Shelter shelter;
+    private User petAdopterUser;
+    private PetAdopter petAdopter;
 
-    Shelter shelter;
+    private String authToken;
+    private int shelterId;
 
-    User petAdopterUser;
-
-    PetAdopter petAdopter;
-
-    /**
-     * Set up the test environment before each test method.
-     */
     @BeforeEach
     public void setup() {
+        // Create Shelter User
         shelterUser = new User();
-
         shelterUser.setEmail("testshelter@gmail.com");
         shelterUser.setRole(Role.SHELTER);
         shelterUser.setVerified(Boolean.TRUE);
@@ -77,8 +73,8 @@ public class ShelterIntegrationTest {
         shelter.setName("testShelter");
         shelterRepository.save(shelter);
 
+        // Create Pet Adopter User
         petAdopterUser = new User();
-
         petAdopterUser.setEmail("testpetadopter@gmail.com");
         petAdopterUser.setRole(Role.PETADOPTER);
         petAdopterUser.setVerified(Boolean.TRUE);
@@ -89,11 +85,11 @@ public class ShelterIntegrationTest {
         petAdopter.setUser(petAdopterUser);
         petAdopter.setFirstname("testpetadopter");
         petAdopterRepository.save(petAdopter);
+
+        // Authenticate once during setup
+        authenticateShelter();
     }
 
-    /**
-     * Clean up the test environment after each test method.
-     */
     @AfterEach
     public void cleanup() {
         petAdopterRepository.delete(petAdopter);
@@ -102,88 +98,70 @@ public class ShelterIntegrationTest {
         userRepository.delete(shelterUser);
     }
 
-    /**
-     * Test registering a pet.
-     */
     @Test
-    public void testRegisterPetSuccessThenOK(){
-        String requestBody = String.format("{\"email\": \"%s\", \"password\": \"%s\"}", "testshelter@gmail.com", "Jp@32padhiyar");
-
-        // Send POST request to login endpoint
-        Response response = given()
-                .header("Content-Type", "application/json")
-                .body(requestBody)
-                .post(serverLink+port+"/api/auth/signin");
-
-
-        String token = response.jsonPath().getString("token");
-        int shelterId = response.jsonPath().getInt("shelterId");
-
-        RegisterPetRequest registerPetRequest = new RegisterPetRequest();
-        registerPetRequest.setShelter(shelterId);
-        registerPetRequest.setGender("male");
-        registerPetRequest.setColour("brown");
-        registerPetRequest.setBreed("dobarman");
-        registerPetRequest.setType("dog");
-
-        // Send POST request to the register pet endpoint Act
-        Response registerPet = given().header("Authorization", "Bearer " + token)
-                .header("Content-Type", "application/json")
-                .body(registerPetRequest)
-                .post(serverLink+port+"/api/shelter/registerPet");
+    public void testRegisterPetSuccessThenOK() {
+        Response registerPet = registerPet("male", "brown", "dobarman", "dog");
 
         assertNotNull(registerPet.asString());
-        assertEquals("dog" ,registerPet.jsonPath().getString("type"));
+        assertEquals("dog", registerPet.jsonPath().getString("type"));
 
-        // data cleanup
-        Long petId = registerPet.jsonPath().getLong("petID");
-        petRepository.deleteById(petId);
+        // Cleanup created pet
+        cleanUpPet(registerPet);
     }
 
-    /**
-     * Test getting pet information.
-     */
     @Test
-    public void testGetPetInfoSuccessThenOK(){
+    public void testGetPetInfoSuccessThenOK() {
+        Response registerPet = registerPet("male", "orange", "pomarian", "cat");
+        Long petId = registerPet.jsonPath().getLong("petID");
+
+        Response getPetInfo = given()
+                .header("Authorization", "Bearer " + authToken)
+                .pathParam("petID", petId)
+                .get(serverLink + port + "/api/shelter/{petID}");
+
+        assertNotNull(getPetInfo.asString());
+        assertEquals("cat", getPetInfo.jsonPath().getString("type"));
+        assertEquals("pomarian", getPetInfo.jsonPath().getString("breed"));
+        assertEquals("male", getPetInfo.jsonPath().getString("gender"));
+        assertEquals("orange", getPetInfo.jsonPath().getString("colour"));
+
+        // Cleanup created pet
+        cleanUpPet(registerPet);
+    }
+
+    // --- Helper Methods to Eliminate Duplication ---
+
+    private void authenticateShelter() {
         String requestBody = String.format("{\"email\": \"%s\", \"password\": \"%s\"}", "testshelter@gmail.com", "Jp@32padhiyar");
 
-        // Send POST request to login endpoint
         Response response = given()
                 .header("Content-Type", "application/json")
                 .body(requestBody)
-                .post(serverLink+port+"/api/auth/signin");
+                .post(serverLink + port + "/api/auth/signin");
 
+        this.authToken = response.jsonPath().getString("token");
+        this.shelterId = response.jsonPath().getInt("shelterId");
+    }
 
-        String token = response.jsonPath().getString("token");
-        int shelterId = response.jsonPath().getInt("shelterId");
-
+    private Response registerPet(String gender, String colour, String breed, String type) {
         RegisterPetRequest registerPetRequest = new RegisterPetRequest();
         registerPetRequest.setShelter(shelterId);
-        registerPetRequest.setGender("male");
-        registerPetRequest.setColour("orange");
-        registerPetRequest.setBreed("pomarian");
-        registerPetRequest.setType("cat");
+        registerPetRequest.setGender(gender);
+        registerPetRequest.setColour(colour);
+        registerPetRequest.setBreed(breed);
+        registerPetRequest.setType(type);
 
-        // Send POST request to the register pet endpoint Arrange
-        Response registerPet = given().header("Authorization", "Bearer " + token)
+        return given()
+                .header("Authorization", "Bearer " + authToken)
                 .header("Content-Type", "application/json")
                 .body(registerPetRequest)
-                .post(serverLink+port+"/api/shelter/registerPet");
+                .post(serverLink + port + "/api/shelter/registerPet");
+    }
 
-
-        // Send Get request to the getPetInfo endpoint Act
-        Response getPetInfo = given().header("Authorization", "Bearer " + token)
-                .pathParam("petID", registerPet.jsonPath().getLong("petID"))
-                .get(serverLink+port+"/api/shelter/{petID}");
-
-        assertNotNull(getPetInfo.asString());
-        assertEquals("cat" , getPetInfo.jsonPath().getString("type"));
-        assertEquals("pomarian" , getPetInfo.jsonPath().getString("breed"));
-        assertEquals("male" , getPetInfo.jsonPath().getString("gender"));
-        assertEquals("orange" , getPetInfo.jsonPath().getString("colour"));
-
-        // data cleanup
-        Long petId = registerPet.jsonPath().getLong("petID");
-        petRepository.deleteById(petId);
+    private void cleanUpPet(Response registerPetResponse) {
+        Long petId = registerPetResponse.jsonPath().getLong("petID");
+        if (petId != null) {
+            petRepository.deleteById(petId);
+        }
     }
 }
