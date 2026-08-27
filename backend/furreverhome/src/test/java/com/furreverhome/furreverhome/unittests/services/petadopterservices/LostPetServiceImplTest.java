@@ -28,6 +28,7 @@ import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -110,9 +111,11 @@ public class LostPetServiceImplTest {
     @Test
     void testRegisterLostPetUserNotFound() {
         // Setup
+        String unknownEmail = "unknown@example.com";
         String invalidJwt = "Bearer invalid.jwt.token";
-        when(jwtService.extractUserName(invalidJwt.substring(7))).thenReturn("unknown@example.com");
-        when(userRepository.findByEmail("unknown@example.com")).thenReturn(Optional.empty());
+
+        when(jwtService.extractUserName(invalidJwt.substring(7))).thenReturn(unknownEmail);
+        when(userRepository.findByEmail(unknownEmail)).thenReturn(Optional.empty());
 
         // Act & Assert
         assertThrows(UserNotFoundException.class, () -> {
@@ -121,10 +124,9 @@ public class LostPetServiceImplTest {
 
         // Verify the interactions
         verify(jwtService, times(1)).extractUserName(anyString());
-        verify(userRepository, times(1)).findByEmail("unknown@example.com");
+        verify(userRepository, times(1)).findByEmail(unknownEmail);
         verify(lostPetRepository, never()).save(any(LostPet.class));
     }
-
     /**
      * Tests retrieving all lost pets successfully.
      */
