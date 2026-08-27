@@ -5,18 +5,24 @@ import com.furreverhome.furreverhome.entities.User;
 import com.furreverhome.furreverhome.repository.ShelterRepository;
 import com.furreverhome.furreverhome.repository.UserRepository;
 import com.furreverhome.furreverhome.services.adminservices.impl.AdminServiceImpl;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.mockito.MockitoAnnotations;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
+@ExtendWith(MockitoExtension.class)
 class AdminServiceImplTest {
+
+    private static final String EXISTING_EMAIL = "test@example.com";
+    private static final String NONEXISTENT_EMAIL = "nonexistent@example.com";
+    private static final String APPROVE = "Approve";
+    private static final String REJECT = "Reject";
 
     @Mock
     private ShelterRepository shelterRepository;
@@ -27,109 +33,72 @@ class AdminServiceImplTest {
     @InjectMocks
     private AdminServiceImpl adminService;
 
-    @BeforeEach
-    void setUp() {
-        MockitoAnnotations.initMocks(this);
-    }
-
-    /**
-     * Test the {@code changeVerifiedStatus} method when approving.
-     */
     @Test
-    void testChangeVerifiedStatus_Approve() {
-        // Arrange
-        String email = "test@example.com";
-        String status = "Approve";
-        User user = new User();
-        user.setId(1L);
-        Shelter shelter = new Shelter();
-        shelter.setUser(user);
-        Optional<User> optionalUser = Optional.of(user);
-        Optional<Shelter> optionalShelter = Optional.of(shelter);
+    void testChangeVerifiedStatusApprove() {
+        Shelter shelter = mockUserAndShelter(EXISTING_EMAIL);
 
-        when(userRepository.findByEmail(email)).thenReturn(optionalUser);
-        when(shelterRepository.findByUserId(user.getId())).thenReturn(optionalShelter);
+        boolean result = adminService.changeVerifiedStatus(EXISTING_EMAIL, APPROVE);
 
-        // Act
-        boolean result = adminService.changeVerifiedStatus(email, status);
-
-        // Assert
         assertTrue(result);
         assertTrue(shelter.isAccepted());
         assertFalse(shelter.isRejected());
-        verify(shelterRepository, times(1)).save(shelter);
-        verify(userRepository, times(1)).save(user);
+        verifySaved(shelter);
     }
 
-    /**
-     * Test the {@code changeVerifiedStatus} method when rejecting.
-     */
     @Test
-    void testChangeVerifiedStatus_Reject() {
-        // Arrange
-        String email = "test@example.com";
-        String status = "Reject";
+    void testChangeVerifiedStatusReject() {
+        Shelter shelter = mockUserAndShelter(EXISTING_EMAIL);
+
+        boolean result = adminService.changeVerifiedStatus(EXISTING_EMAIL, REJECT);
+
+        assertTrue(result);
+        assertFalse(shelter.isAccepted());
+        assertTrue(shelter.isRejected());
+        verifySaved(shelter);
+    }
+
+    @Test
+    void testChangeVerifiedStatusUserNotFound() {
+        when(userRepository.findByEmail(NONEXISTENT_EMAIL)).thenReturn(Optional.empty());
+
+        boolean result = adminService.changeVerifiedStatus(NONEXISTENT_EMAIL, APPROVE);
+
+        assertFalse(result);
+        verifyNeverSaved();
+    }
+
+    @Test
+    void testChangeVerifiedStatusShelterNotFound() {
+        User user = new User();
+        user.setId(1L);
+        when(userRepository.findByEmail(EXISTING_EMAIL)).thenReturn(Optional.of(user));
+        when(shelterRepository.findByUserId(user.getId())).thenReturn(Optional.empty());
+
+        boolean result = adminService.changeVerifiedStatus(EXISTING_EMAIL, APPROVE);
+
+        assertFalse(result);
+        verifyNeverSaved();
+    }
+
+    // --- Helper Methods ---
+
+    private Shelter mockUserAndShelter(String email) {
         User user = new User();
         user.setId(1L);
         Shelter shelter = new Shelter();
         shelter.setUser(user);
-        Optional<User> optionalUser = Optional.of(user);
-        Optional<Shelter> optionalShelter = Optional.of(shelter);
 
-        when(userRepository.findByEmail(email)).thenReturn(optionalUser);
-        when(shelterRepository.findByUserId(user.getId())).thenReturn(optionalShelter);
+        when(userRepository.findByEmail(email)).thenReturn(Optional.of(user));
+        when(shelterRepository.findByUserId(user.getId())).thenReturn(Optional.of(shelter));
+        return shelter;
+    }
 
-        // Act
-        boolean result = adminService.changeVerifiedStatus(email, status);
-
-        // Assert
-        assertTrue(result);
-        assertFalse(shelter.isAccepted());
-        assertTrue(shelter.isRejected());
+    private void verifySaved(Shelter shelter) {
         verify(shelterRepository, times(1)).save(shelter);
-        verify(userRepository, times(1)).save(user);
+        verify(userRepository, times(1)).save(shelter.getUser());
     }
 
-    /**
-     * Test the {@code changeVerifiedStatus} method when the user is not found.
-     */
-    @Test
-    void testChangeVerifiedStatus_UserNotFound() {
-        // Arrange
-        String email = "nonexistent@example.com";
-        String status = "Approve";
-
-        when(userRepository.findByEmail(email)).thenReturn(Optional.empty());
-
-        // Act
-        boolean result = adminService.changeVerifiedStatus(email, status);
-
-        // Assert
-        assertFalse(result);
-        verify(shelterRepository, never()).save(any());
-        verify(userRepository, never()).save(any());
-    }
-
-    /**
-     * Test the {@code changeVerifiedStatus} method when the shelter is not found.
-     */
-    @Test
-    void testChangeVerifiedStatus_ShelterNotFound() {
-        // Arrange
-        String email = "test@example.com";
-        String status = "Approve";
-        User user = new User();
-        user.setId(1L);
-        Optional<User> optionalUser = Optional.of(user);
-
-        when(userRepository.findByEmail(email)).thenReturn(optionalUser);
-        when(shelterRepository.findByUserId(user.getId())).thenReturn(Optional.empty());
-
-        // Act
-        boolean result = adminService.changeVerifiedStatus(email, status);
-
-        // Assert
-        assertFalse(result);
+    private void verifyNeverSaved() {
         verify(shelterRepository, never()).save(any());
         verify(userRepository, never()).save(any());
     }

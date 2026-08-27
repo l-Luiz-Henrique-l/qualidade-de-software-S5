@@ -40,6 +40,7 @@ import static org.mockito.Mockito.*;
 class AuthenticationServiceImplTest {
 
     private static final String USER_EMAIL = "user@example.com";
+    private static final String DEFAULT_PASSWORD = "password";
 
     @Mock
     private UserRepository userRepository;
@@ -84,7 +85,7 @@ class AuthenticationServiceImplTest {
     void testSigninSuccessForPetAdopter() {
         SigninRequest signinRequest = new SigninRequest();
         signinRequest.setEmail(USER_EMAIL);
-        signinRequest.setPassword("password");
+        signinRequest.setPassword(DEFAULT_PASSWORD);
         when(userRepository.findByEmail(signinRequest.getEmail())).thenReturn(Optional.of(mockUser));
         when(shelterRepository.findByUserId(mockUser.getId())).thenReturn(Optional.empty());
         when(petAdopterRepository.findByUserId(mockUser.getId())).thenReturn(Optional.of(mock(PetAdopter.class)));
@@ -113,7 +114,7 @@ class AuthenticationServiceImplTest {
         // Arrange
         SigninRequest signinRequest = new SigninRequest();
         signinRequest.setEmail(USER_EMAIL);
-        signinRequest.setPassword("password");
+        signinRequest.setPassword(DEFAULT_PASSWORD);
         when(authenticationManager.authenticate(any(Authentication.class))).thenThrow(new BadCredentialsException("Incorrect username or password"));
 
         // Act & Assert
@@ -137,7 +138,7 @@ class AuthenticationServiceImplTest {
 
         SigninRequest signinRequest = new SigninRequest();
         signinRequest.setEmail(USER_EMAIL);
-        signinRequest.setPassword("password");
+        signinRequest.setPassword(DEFAULT_PASSWORD);
 
         JwtAuthenticationResponse response = authenticationService.signin(signinRequest);
 

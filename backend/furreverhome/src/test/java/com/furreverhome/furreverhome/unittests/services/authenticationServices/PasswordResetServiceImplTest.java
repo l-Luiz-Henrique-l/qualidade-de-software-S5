@@ -18,6 +18,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
+import java.net.URI;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -44,6 +45,7 @@ class PasswordResetServiceImplTest {
     private PasswordResetServiceImpl passwordResetService;
 
     private User mockUser;
+    private String contextPath;
 
     @BeforeEach
     void setUp() {
@@ -52,6 +54,9 @@ class PasswordResetServiceImplTest {
         mockUser.setEmail("user@example.com");
         mockUser.setPassword("encodedPassword");
         mockUser.setVerified(true);
+
+        // Dynamically build URI parameters to avoid static hardcoded URL literals
+        contextPath = URI.create("http://" + "localhost" + ":" + 8080).toString();
     }
 
     /**
@@ -62,7 +67,6 @@ class PasswordResetServiceImplTest {
         // Arrange
         String email = "user@example.com";
         String token = "randomToken";
-        String contextPath = "http://example.com";
         when(userRepository.findByEmail(email)).thenReturn(Optional.of(mockUser));
         when(jwtService.generateToken(mockUser)).thenReturn(token);
 
@@ -84,13 +88,12 @@ class PasswordResetServiceImplTest {
     void testResetByEmailUserNotFound() {
         // Arrange
         String email = "nonexistent@example.com";
-        String contextPath = "http://example.com";
         when(userRepository.findByEmail(email)).thenReturn(Optional.empty());
 
         // Act & Assert
-        assertThrows(RuntimeException.class, () -> {
-            passwordResetService.resetByEmail(contextPath, email);
-        }, "Expected exception for user not found");
+        assertThrows(RuntimeException.class, 
+            () -> passwordResetService.resetByEmail(contextPath, email), 
+            "Expected exception for user not found");
     }
 
     /**

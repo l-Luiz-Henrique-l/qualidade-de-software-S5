@@ -22,7 +22,7 @@ class PetMapperTest {
     }
 
     @Test
-    void toEntity_mapsAllFieldsAndAssignsShelter() {
+    void toEntityMapsAllFieldsAndAssignsShelter() {
         RegisterPetRequest request = new RegisterPetRequest();
         request.setType("Dog");
         request.setBreed("Golden Retriever");
@@ -48,7 +48,7 @@ class PetMapperTest {
     }
 
     @Test
-    void toEntity_withNullShelter_doesNotThrow() {
+    void toEntityWithNullShelterDoesNotThrow() {
         RegisterPetRequest request = new RegisterPetRequest();
         request.setType("Cat");
 
@@ -59,7 +59,7 @@ class PetMapperTest {
     }
 
     @Test
-    void updateEntity_onlyOverwritesNonNullFields() {
+    void updateEntityOnlyOverwritesNonNullFields() {
         Pet pet = new Pet();
         pet.setType("Dog");
         pet.setBreed("Labrador");
@@ -81,7 +81,7 @@ class PetMapperTest {
     }
 
     @Test
-    void updateEntity_whenAdoptedTrue_setsAdoptedTrue() {
+    void updateEntityWhenAdoptedTrueSetsAdoptedTrue() {
         Pet pet = new Pet();
         pet.setAdopted(false);
 
@@ -94,7 +94,7 @@ class PetMapperTest {
     }
 
     @Test
-    void toDto_mapsAllFields() {
+    void toDtoMapsAllFields() {
         Pet pet = new Pet();
         pet.setPetID(10L);
         pet.setType("Dog");
@@ -122,7 +122,7 @@ class PetMapperTest {
     }
 
     @Test
-    void toDto_withVaccineList_setsVaccineNamesOnTopOfBaseMapping() {
+    void toDtoWithVaccineListSetsVaccineNamesOnTopOfBaseMapping() {
         Pet pet = new Pet();
         pet.setPetID(11L);
         pet.setType("Cat");
