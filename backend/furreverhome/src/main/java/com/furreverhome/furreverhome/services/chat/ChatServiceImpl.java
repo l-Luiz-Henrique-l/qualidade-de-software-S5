@@ -10,8 +10,9 @@ import lombok.RequiredArgsConstructor;
 import org.apache.commons.codec.digest.DigestUtils;
 import org.springframework.stereotype.Service;
 
-import java.util.Calendar;
-import java.util.GregorianCalendar;
+import java.time.Duration;
+import java.time.Instant;
+import java.util.Date;
 
 import static com.furreverhome.furreverhome.services.chat.ChatUtils.getAvatarUrl;
 
@@ -30,8 +31,8 @@ public class ChatServiceImpl implements ChatService {
     private final ChatProviderService chatProviderService;
     private final ChatUserResolver chatUserResolver;
 
-    private final String CHATPETUSERIDCONSTANT = "testpetuser1";
-    private final String CHATSHELTERUSERIDCONSTANT = "testshelteruser1";
+    private static final String CHAT_PET_USER_ID_CONSTANT = "testpetuser1";
+    private static final String CHAT_SHELTER_USER_ID_CONSTANT = "testshelteruser1";
 
     /**
      * Creates a chat session between two users.
@@ -111,23 +112,23 @@ public class ChatServiceImpl implements ChatService {
      * @param channelId The ID of the chat channel.
      * @return The credentials for accessing the chat.
      */
+    @SuppressWarnings("java:S2143")
     private ChatCredentialsResponse generateTokenForUser(User fromUser, PetAdopter petAdopter, Shelter shelter, String channelId) {
-        var calendar = new GregorianCalendar();
-        calendar.add(Calendar.HOUR, 1);
+        Instant expirationInstant = Instant.now().plus(Duration.ofHours(1));
+        Date expirationDate = Date.from(expirationInstant);
 
         String token;
         String userId;
         String avatarUrl;
 
         if (fromUser.getRole() == Role.PETADOPTER) {
-            userId = CHATPETUSERIDCONSTANT;
+            userId = CHAT_PET_USER_ID_CONSTANT;
             avatarUrl = getAvatarUrl(petAdopter.getUser().getEmail());
-            token = chatProviderService.getToken(userId, calendar.getTime(), null);
+            token = chatProviderService.getToken(userId, expirationDate, null);
         } else {
-            userId = CHATSHELTERUSERIDCONSTANT;
+            userId = CHAT_SHELTER_USER_ID_CONSTANT;
             avatarUrl = getAvatarUrl(shelter.getUser().getEmail());
-
-            token = chatProviderService.getToken(userId, calendar.getTime(), null);
+            token = chatProviderService.getToken(userId, expirationDate, null);
         }
 
         return new ChatCredentialsResponse(token, chatProviderService.getApiKey(), channelId, userId, avatarUrl);
