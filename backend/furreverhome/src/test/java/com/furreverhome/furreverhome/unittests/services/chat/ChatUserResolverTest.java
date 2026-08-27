@@ -60,7 +60,7 @@ class ChatUserResolverTest {
     }
 
     @Test
-    void validateUserExists_whenFound_returnsUser() {
+    void validateUserExistsWhenFoundReturnsUser() {
         when(userRepository.findById(1L)).thenReturn(Optional.of(petAdopterUser));
 
         User result = chatUserResolver.validateUserExists(1L);
@@ -69,14 +69,14 @@ class ChatUserResolverTest {
     }
 
     @Test
-    void validateUserExists_whenNotFound_throwsResponseStatusException() {
+    void validateUserExistsWhenNotFoundThrowsResponseStatusException() {
         when(userRepository.findById(999L)).thenReturn(Optional.empty());
 
         assertThrows(ResponseStatusException.class, () -> chatUserResolver.validateUserExists(999L));
     }
 
     @Test
-    void resolveRoles_fromPetAdopterToShelter_resolvesBothSides() {
+    void resolveRolesFromPetAdopterToShelterResolvesBothSides() {
         when(petAdopterRepository.findByUserId(petAdopterUser.getId())).thenReturn(Optional.of(petAdopter));
         when(shelterRepository.findByUserId(shelterUser.getId())).thenReturn(Optional.of(shelter));
 
@@ -87,7 +87,7 @@ class ChatUserResolverTest {
     }
 
     @Test
-    void resolveRoles_fromShelterToPetAdopter_resolvesBothSides() {
+    void resolveRolesFromShelterToPetAdopterResolvesBothSides() {
         when(petAdopterRepository.findByUserId(petAdopterUser.getId())).thenReturn(Optional.of(petAdopter));
         when(shelterRepository.findByUserId(shelterUser.getId())).thenReturn(Optional.of(shelter));
 
@@ -98,7 +98,7 @@ class ChatUserResolverTest {
     }
 
     @Test
-    void resolveRoles_singleUser_petAdopter_leavesShelterNull() {
+    void resolveRolesSingleUserPetAdopterLeavesShelterNull() {
         when(petAdopterRepository.findByUserId(petAdopterUser.getId())).thenReturn(Optional.of(petAdopter));
 
         UserRoleEntities result = chatUserResolver.resolveRoles(petAdopterUser);
@@ -108,7 +108,7 @@ class ChatUserResolverTest {
     }
 
     @Test
-    void resolveRoles_singleUser_shelter_leavesPetAdopterNull() {
+    void resolveRolesSingleUserShelterLeavesPetAdopterNull() {
         when(shelterRepository.findByUserId(shelterUser.getId())).thenReturn(Optional.of(shelter));
 
         UserRoleEntities result = chatUserResolver.resolveRoles(shelterUser);

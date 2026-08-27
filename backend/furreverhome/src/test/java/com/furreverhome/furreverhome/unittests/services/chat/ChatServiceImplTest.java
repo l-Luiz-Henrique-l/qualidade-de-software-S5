@@ -76,7 +76,7 @@ class ChatServiceImplTest {
      * has identified both sides.
      */
     @Test
-    void createChatSession_createsSessionSuccessfully() {
+    void createChatSessionCreatesSessionSuccessfully() {
         when(chatUserResolver.validateUserExists(petAdopterUser.getId())).thenReturn(petAdopterUser);
         when(chatUserResolver.validateUserExists(shelterUser.getId())).thenReturn(shelterUser);
         when(chatUserResolver.resolveRoles(petAdopterUser, shelterUser))
@@ -104,7 +104,7 @@ class ChatServiceImplTest {
      * only the pet adopter is upserted (shelter side is null).
      */
     @Test
-    void getChatHistory_forPetAdopter_returnsChatHistorySuccessfully() {
+    void getChatHistoryForPetAdopterReturnsChatHistorySuccessfully() {
         when(chatUserResolver.validateUserExists(petAdopterUser.getId())).thenReturn(petAdopterUser);
         when(chatUserResolver.resolveRoles(petAdopterUser)).thenReturn(new UserRoleEntities(null, petAdopter));
 
@@ -127,7 +127,7 @@ class ChatServiceImplTest {
      * It verifies that only the shelter side is upserted (pet adopter side is null).
      */
     @Test
-    void getChatHistory_forShelter_returnsChatHistorySuccessfully() {
+    void getChatHistoryForShelterReturnsChatHistorySuccessfully() {
         when(chatUserResolver.validateUserExists(shelterUser.getId())).thenReturn(shelterUser);
         when(chatUserResolver.resolveRoles(shelterUser)).thenReturn(new UserRoleEntities(shelter, null));
 
@@ -150,11 +150,13 @@ class ChatServiceImplTest {
      * resolver (nonexistent user) propagates out of createChatSession.
      */
     @Test
-    void createChatSession_whenResolverThrows_propagatesException() {
+    void createChatSessionWhenResolverThrowsPropagatesException() {
         when(chatUserResolver.validateUserExists(999L))
                 .thenThrow(new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
 
-        assertThrows(ResponseStatusException.class, () -> chatService.createChatSession(999L, shelterUser.getId()));
+        Long nonexistentUserId = 999L;
+        Long shelterUserId = shelterUser.getId();
+        assertThrows(ResponseStatusException.class, () -> chatService.createChatSession(nonexistentUserId, shelterUserId));
     }
 
     /**
@@ -162,10 +164,11 @@ class ChatServiceImplTest {
      * resolver (nonexistent user) propagates out of getChatHistory.
      */
     @Test
-    void getChatHistory_whenResolverThrows_propagatesException() {
+    void getChatHistoryWhenResolverThrowsPropagatesException() {
         when(chatUserResolver.validateUserExists(999L))
                 .thenThrow(new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
 
-        assertThrows(ResponseStatusException.class, () -> chatService.getChatHistory(999L));
+        Long nonexistentUserId = 999L;
+        assertThrows(ResponseStatusException.class, () -> chatService.getChatHistory(nonexistentUserId));
     }
 }

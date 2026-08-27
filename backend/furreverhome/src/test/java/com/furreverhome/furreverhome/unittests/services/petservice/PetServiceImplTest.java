@@ -46,7 +46,7 @@ class PetServiceImplTest {
     }
 
     @Test
-    void getPetInfo_whenPetExists_returnsDtoWithVaccineNames() {
+    void getPetInfoWhenPetExistsReturnsDtoWithVaccineNames() {
         PetVaccination rabies = new PetVaccination();
         rabies.setVaccineName("Rabies");
 
@@ -63,7 +63,7 @@ class PetServiceImplTest {
     }
 
     @Test
-    void getPetInfo_whenPetDoesNotExist_throwsRuntimeException() {
+    void getPetInfoWhenPetDoesNotExistThrowsRuntimeException() {
         when(petRepository.findById(99L)).thenReturn(Optional.empty());
 
         assertThrows(RuntimeException.class, () -> petService.getPetInfo(99L));

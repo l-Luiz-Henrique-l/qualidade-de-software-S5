@@ -17,7 +17,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.Example;
 
@@ -29,10 +28,15 @@ import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
-public class LostPetServiceImplTest {
+class LostPetServiceImplTest {
+
+    private static final String FAKE_JWT = "Bearer fake.jwt.token";
+    private static final String USERNAME = "user@example.com";
+    private static final String COLOR_BLACK = "black";
 
     @Mock
     private UserRepository userRepository;
@@ -49,8 +53,6 @@ public class LostPetServiceImplTest {
     @InjectMocks
     private LostPetServiceImpl lostPetService;
 
-    private final String fakeJwt = "Bearer fake.jwt.token";
-    private final String username = "user@example.com";
     private User user;
     private RegisterLostPetDto registerLostPetDto;
 
@@ -62,7 +64,7 @@ public class LostPetServiceImplTest {
         // Initialize the User and RegisterLostPetDto objects
         user = new User();
         user.setId(1L);
-        user.setEmail(username);
+        user.setEmail(USERNAME);
 
         registerLostPetDto = new RegisterLostPetDto();
         registerLostPetDto.setBreed("Labrador");
@@ -80,12 +82,12 @@ public class LostPetServiceImplTest {
     @Test
     void testRegisterLostPetSuccess() {
         // Setup the mock behavior
-        when(jwtService.extractUserName(fakeJwt.substring(7))).thenReturn(username);
-        when(userRepository.findByEmail(username)).thenReturn(Optional.of(user));
+        when(jwtService.extractUserName(FAKE_JWT.substring(7))).thenReturn(USERNAME);
+        when(userRepository.findByEmail(USERNAME)).thenReturn(Optional.of(user));
         when(lostPetRepository.save(any(LostPet.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         // Act
-        LostPet result = lostPetService.registerLostPet(fakeJwt, registerLostPetDto);
+        LostPet result = lostPetService.registerLostPet(FAKE_JWT, registerLostPetDto);
 
         // Assert
         assertNotNull(result);
@@ -101,7 +103,7 @@ public class LostPetServiceImplTest {
 
         // Verify the interactions
         verify(jwtService, times(1)).extractUserName(anyString());
-        verify(userRepository, times(1)).findByEmail(username);
+        verify(userRepository, times(1)).findByEmail(USERNAME);
         verify(lostPetRepository, times(1)).save(any(LostPet.class));
     }
 
@@ -118,15 +120,14 @@ public class LostPetServiceImplTest {
         when(userRepository.findByEmail(unknownEmail)).thenReturn(Optional.empty());
 
         // Act & Assert
-        assertThrows(UserNotFoundException.class, () -> {
-            lostPetService.registerLostPet(invalidJwt, registerLostPetDto);
-        });
+        assertThrows(UserNotFoundException.class, () -> lostPetService.registerLostPet(invalidJwt, registerLostPetDto));
 
         // Verify the interactions
         verify(jwtService, times(1)).extractUserName(anyString());
         verify(userRepository, times(1)).findByEmail(unknownEmail);
         verify(lostPetRepository, never()).save(any(LostPet.class));
     }
+
     /**
      * Tests retrieving all lost pets successfully.
      */
@@ -159,9 +160,10 @@ public class LostPetServiceImplTest {
         searchPetDto.setBreed("doberman");
         searchPetDto.setType("dog");
         searchPetDto.setGender("male");
-        searchPetDto.setColor("black");
-        List<LostPet> lostPetList = Arrays.asList(Mockito.mock(LostPet.class), Mockito.mock(LostPet.class));
-        when(lostPetRepository.findAll(any(Example.class))).thenReturn(lostPetList);
+        searchPetDto.setColor(COLOR_BLACK);
+        List<LostPet> lostPetList = Arrays.asList(mock(LostPet.class), mock(LostPet.class));
+        when(lostPetRepository.findAll(org.mockito.ArgumentMatchers.<Example<LostPet>>any()))
+            .thenReturn(lostPetList);
         when(lostPetMapper.toDto(any(LostPet.class))).thenReturn(new LostPetDto());
 
         // Act
@@ -172,7 +174,7 @@ public class LostPetServiceImplTest {
         assertEquals(lostPetList.size(), result.getLostPetDtoList().size());
 
         // Verify interaction
-        verify(lostPetRepository, times(1)).findAll(any(Example.class));
+        verify(lostPetRepository, times(1)).findAll(org.mockito.ArgumentMatchers.<Example<LostPet>>any());
     }
 
     /**
@@ -193,7 +195,7 @@ public class LostPetServiceImplTest {
 
         // Assert
         assertNotNull(result);
-        assertEquals(result.getLostPetDtoList().size(), 2);
+        assertEquals(2, result.getLostPetDtoList().size());
 
         // Verify
         verify(userRepository).findById(1L);
@@ -239,13 +241,13 @@ public class LostPetServiceImplTest {
         LostPetDto lostPetDto = new LostPetDto();
         lostPetDto.setId(1L);
         lostPetDto.setPetImage("pet image");
-        lostPetDto.setColour("black");
+        lostPetDto.setColour(COLOR_BLACK);
         lostPetDto.setPhone("896950004");
         lostPetDto.setEmail("example@gmail.com");
         lostPetDto.setType("dog");
         lostPetDto.setGender("male");
 
-        LostPet lostPet = Mockito.mock(LostPet.class);
+        LostPet lostPet = mock(LostPet.class);
 
         when(lostPetRepository.findById(lostPetDto.getId())).thenReturn(Optional.of(lostPet));
 
@@ -265,7 +267,7 @@ public class LostPetServiceImplTest {
         LostPetDto lostPetDto = new LostPetDto();
         lostPetDto.setId(1L);
         lostPetDto.setPetImage("pet image");
-        lostPetDto.setColour("black");
+        lostPetDto.setColour(COLOR_BLACK);
         lostPetDto.setPhone("896950004");
         lostPetDto.setEmail("example@gmail.com");
         lostPetDto.setType("dog");
@@ -280,5 +282,4 @@ public class LostPetServiceImplTest {
         assertFalse(result);
         verify(lostPetRepository, never()).save(any(LostPet.class));
     }
-
 }

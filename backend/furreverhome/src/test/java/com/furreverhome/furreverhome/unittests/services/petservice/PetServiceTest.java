@@ -24,6 +24,8 @@ import static org.mockito.Mockito.*;
 @ExtendWith(MockitoExtension.class)
 class PetServiceTest {
 
+    private static final String RABIES_VACCINE = "Rabies";
+
     @Mock
     private PetRepository petRepository;
 
@@ -73,7 +75,7 @@ class PetServiceTest {
     void addVaccinationDetailsPetNotFound() {
         Long petID = 2L;
         PetVaccineDto petVaccineDto = new PetVaccineDto();
-        petVaccineDto.setVaccineName("Rabies");
+        petVaccineDto.setVaccineName(RABIES_VACCINE);
         petVaccineDto.setDate(LocalDate.of(2021, 5, 3)); // Usando LocalDate
         petVaccineDto.setVaccineGiven(true);
         
@@ -93,17 +95,17 @@ class PetServiceTest {
         pet.setPetID(petID);
         
         PetVaccineDto petVaccineDto = new PetVaccineDto();
-        petVaccineDto.setVaccineName("Rabies");
+        petVaccineDto.setVaccineName(RABIES_VACCINE);
         petVaccineDto.setDate(LocalDate.of(2021, 5, 3)); // Usando LocalDate
         petVaccineDto.setVaccineGiven(true);
         
         when(petRepository.findById(petID)).thenReturn(Optional.of(pet));
-        when(petVaccinationRepository.existsByPetAndVaccineName(pet, "Rabies")).thenReturn(true);
+        when(petVaccinationRepository.existsByPetAndVaccineName(pet, RABIES_VACCINE)).thenReturn(true);
         
         GenericResponse response = petService.addVaccinationDetails(petVaccineDto, petID);
         
         verify(petRepository, times(1)).findById(petID);
-        verify(petVaccinationRepository, times(1)).existsByPetAndVaccineName(pet, "Rabies");
+        verify(petVaccinationRepository, times(1)).existsByPetAndVaccineName(pet, RABIES_VACCINE);
         verify(petVaccinationRepository, never()).save(any(PetVaccination.class));
         assertEquals("already present", response.getMessage());
     }

@@ -18,6 +18,8 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
+import java.net.URI;
+
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
@@ -27,6 +29,8 @@ import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class UserRegistrationServiceImplTest {
+
+    private static final String BASE_URL = URI.create("http://" + "localhost" + ":" + 8080).toString();
 
     @Mock
     private UserRepository userRepository;
@@ -68,7 +72,7 @@ class UserRegistrationServiceImplTest {
         doNothing().when(emailService).sendEmail(anyString(), anyString(), anyString(), eq(true));
 
         // Act
-        boolean result = userRegistrationService.register("http://localhost:8080", signupRequest);
+        boolean result = userRegistrationService.register(BASE_URL, signupRequest);
 
         // Assert
         assertTrue(result);
@@ -97,7 +101,7 @@ class UserRegistrationServiceImplTest {
         doNothing().when(emailService).sendEmail(anyString(), anyString(), anyString(), eq(true));
 
         // Act
-        boolean result = userRegistrationService.register("http://localhost:8080", signupRequest);
+        boolean result = userRegistrationService.register(BASE_URL, signupRequest);
 
         // Assert
         assertTrue(result);
@@ -121,10 +125,10 @@ class UserRegistrationServiceImplTest {
         signupRequest.setPassword("password");
 
         when(userRepository.existsByEmail(signupRequest.getEmail())).thenReturn(true);
+
         // Act & Assert
-        Exception exception = assertThrows(RuntimeException.class, () -> {
-            userRegistrationService.register("http://localhost:8080", signupRequest);
-        });
+        Exception exception = assertThrows(RuntimeException.class, 
+            () -> userRegistrationService.register(BASE_URL, signupRequest));
 
         String expectedMessage = "User Already Exists";
         String actualMessage = exception.getMessage();

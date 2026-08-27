@@ -20,7 +20,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.when;
 
-public class JwtServiceImplTest {
+class JwtServiceImplTest {
 
     @Mock
     private UserRepository userRepository;
@@ -28,7 +28,6 @@ public class JwtServiceImplTest {
     @InjectMocks
     private JwtServiceImpl jwtService;
 
-    private User testUser;
     private UserDetails userDetails;
     private String validToken;
     private String userName = "test@example.com";
@@ -46,8 +45,8 @@ public class JwtServiceImplTest {
         ReflectionTestUtils.setField(jwtService, "secretKey",
                 "e2315034876692352de9a59ef03e9f39582606f2a1acf1f1a792e9d85a77eb90");
 
-        testUser = new User();
-        testUser.setEmail(userName);
+        User user = new User();
+        user.setEmail(userName);
 
         userDetails = org.springframework.security.core.userdetails.User
                 .withUsername(userName)
@@ -57,7 +56,7 @@ public class JwtServiceImplTest {
 
         validToken = jwtService.generateToken(userDetails);
 
-        when(userRepository.findByEmail(anyString())).thenReturn(Optional.of(testUser));
+        when(userRepository.findByEmail(anyString())).thenReturn(Optional.of(user));
     }
 
     /**
@@ -86,12 +85,13 @@ public class JwtServiceImplTest {
         // Configure the userRepository mock to return an empty Optional when findByEmail is called
         when(userRepository.findByEmail(anyString())).thenReturn(Optional.empty());
 
-        Exception exception = assertThrows(RuntimeException.class, () -> {
-            jwtService.refreshToken(request);
-        }, "Expected refreshToken to throw, but it didn't");
+        Exception exception = assertThrows(RuntimeException.class, () -> 
+            jwtService.refreshToken(request),
+            "Expected refreshToken to throw, but it didn't"
+        );
 
         // Verify the exception message or type as per your implementation
-        assertTrue(exception instanceof RuntimeException); // Use the specific exception class you're throwing
+        assertTrue(exception instanceof RuntimeException);
     }
 
     /**
