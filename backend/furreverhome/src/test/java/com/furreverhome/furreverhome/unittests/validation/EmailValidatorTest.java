@@ -23,32 +23,32 @@ class EmailValidatorTest {
     }
 
     @Test
-    void testInvalidEmail_NoTld() {
+    void testInvalidEmailNoTld() {
         assertFalse(emailValidator.isValid("email@example", null));
     }
 
     @Test
-    void testInvalidEmail_MissingAtSymbol() {
+    void testInvalidEmailMissingAtSymbol() {
         assertFalse(emailValidator.isValid("emailexample.com", null));
     }
 
     @Test
-    void testValidEmail_SubDomain() {
+    void testValidEmailSubDomain() {
         assertTrue(emailValidator.isValid("email@sub.example.com", null));
     }
 
     @Test
-    void testInvalidEmail_DoubleDot() {
+    void testInvalidEmailDoubleDot() {
         assertFalse(emailValidator.isValid("email@example..com", null));
     }
 
     @Test
-    void testValidEmail_WithPlus() {
+    void testValidEmailWithPlus() {
         assertTrue(emailValidator.isValid("firstname+lastname@example.com", null));
     }
 
     @Test
-    void testInvalidEmail_MissingUsername() {
+    void testInvalidEmailMissingUsername() {
         assertFalse(emailValidator.isValid("@example.com", null));
     }
 
