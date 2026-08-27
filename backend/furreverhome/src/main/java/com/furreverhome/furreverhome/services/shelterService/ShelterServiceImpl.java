@@ -37,6 +37,8 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public class ShelterServiceImpl implements ShelterService {
 
+    private static final String NOT_FOUND_SUFFIX = " not found";
+
     private final PetRepository petRepository;
     private final ShelterRepository shelterRepository;
     private final AdopterPetRequestsRepository adopterPetRequestsRepository;
@@ -74,7 +76,7 @@ public class ShelterServiceImpl implements ShelterService {
             petRepository.save(pet);
             return petMapper.toDto(pet);
         } else {
-            throw new EntityNotFoundException("Pet with ID " + petID + " not found");
+            throw new EntityNotFoundException("Pet with ID " + petID + NOT_FOUND_SUFFIX);
         }
     }
 
@@ -90,7 +92,7 @@ public class ShelterServiceImpl implements ShelterService {
             petRepository.deleteById(petId);
             return new GenericResponse("Pet deleted.");
         } else {
-            throw new EntityNotFoundException("Pet with ID " + petId + " not found");
+            throw new EntityNotFoundException("Pet with ID " + petId + NOT_FOUND_SUFFIX);
         }
     }
 
@@ -110,7 +112,7 @@ public class ShelterServiceImpl implements ShelterService {
                     .map(petMapper::toDto)
                     .toList();
         } else {
-            throw new EntityNotFoundException("Shelter with ID " + shelterID + " not found");
+            throw new EntityNotFoundException("Shelter with ID " + shelterID + NOT_FOUND_SUFFIX);
         }
     }
 
@@ -154,7 +156,7 @@ public class ShelterServiceImpl implements ShelterService {
             petAdoptionRequestResponseDto.setPetAdopters(petAdopters);
             return petAdoptionRequestResponseDto;
         } else {
-            throw new EntityNotFoundException("Requests with petID " + petID + " not found");
+            throw new EntityNotFoundException("Requests with petID " + petID + NOT_FOUND_SUFFIX);
         }
     }
 
