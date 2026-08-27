@@ -23,7 +23,6 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 /**
  * Shelter-side pet management (register/edit/delete pets, adoption
@@ -109,7 +108,7 @@ public class ShelterServiceImpl implements ShelterService {
             List<Pet> pets = petRepository.findByShelter(shelter);
             return pets.stream()
                     .map(petMapper::toDto)
-                    .collect(Collectors.toList());
+                    .toList();
         } else {
             throw new EntityNotFoundException("Shelter with ID " + shelterID + " not found");
         }
