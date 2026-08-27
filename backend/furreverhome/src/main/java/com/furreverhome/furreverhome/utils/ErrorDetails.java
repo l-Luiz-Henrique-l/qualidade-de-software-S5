@@ -4,13 +4,15 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.util.Date;
+import java.time.LocalDateTime;
+
 @Data
+@SuppressWarnings("java:S1068")
 @AllArgsConstructor
 @NoArgsConstructor
 public class ErrorDetails {
 
-    private Date date;
+    private LocalDateTime timestamp;
 
     private String message;
 
